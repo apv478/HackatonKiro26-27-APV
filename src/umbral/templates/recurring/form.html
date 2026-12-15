@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "partials/forms.html" import field, select, error_summary, csrf %}
+{% block title %}Nueva donación periódica{% endblock %}
+{% block content %}
+<section class="page-head" aria-labelledby="titulo">
+  <p class="kicker">Donaciones periódicas</p>
+  <h1 id="titulo">Programar <span class="accent">cuota</span></h1>
+  <p class="lede">Programar una recurrencia no cobra nada ni registra ninguna donación. Las cuotas se registran una a una cuando confirmes que se han recibido.</p>
+</section>
+
+{% if not donors %}
+<p class="flash flash-info">Primero <a href="{{ url_for('donors.create') }}">da de alta a la persona o entidad donante</a>.</p>
+{% else %}
+{{ error_summary(errors, labels) }}
+
+<form class="form" method="post" action="{{ url_for('recurring.create') }}" novalidate>
+  {{ csrf() }}
+  <div class="form-grid">
+    {{ select("donor_id", labels.donor_id, donors_options, values.get("donor_id", ""), errors, placeholder="Elige el donante", wide=true) }}
+    {{ field("amount", labels.amount ~ " en euros", values.get("amount"), errors, hint="Por ejemplo: 20 o 12,50", attrs='inputmode="decimal" autocomplete="off" maxlength="15"') }}
+    {{ select("frequency", labels.frequency, frequencies.items(), values.get("frequency", ""), errors) }}
+    {{ field("start_date", labels.start_date, values.get("start_date"), errors, type="date", hint="Fecha de la primera cuota.") }}
+    {{ field("end_date", labels.end_date, values.get("end_date"), errors, type="date", required=false, hint="Déjala vacía si no tiene fecha de fin.") }}
+    {{ select("payment_method", labels.payment_method, payment_methods.items(), values.get("payment_method", ""), errors) }}
+    {{ field("purpose", labels.purpose, values.get("purpose"), errors, wide=true, attrs='maxlength="200"') }}
+  </div>
+  <div class="actions">
+    <button class="btn btn-primary" type="submit">Programar</button>
+    <a class="btn btn-ghost" href="{{ url_for('recurring.index') }}">Cancelar</a>
+  </div>
+</form>
+{% endif %}
+{% endblock %}

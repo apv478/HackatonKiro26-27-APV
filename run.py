@@ -22,6 +22,7 @@ if __name__ == "__main__":
         with app.app_context():
             result = seed.load(ROOT / "data" / seed.DATA_FILE)
         print(f"Datos sintéticos cargados: {result['donors']} donantes, "
-              f"{result['donations']} donaciones, {result['certificates']} certificados.")
+              f"{result['donations']} donaciones, {result['certificates']} certificados, "
+              f"{result['recurring']} donaciones periódicas.")
         sys.exit(0)
     app.run(host="127.0.0.1", port=int(os.environ.get("PORT", 5000)), debug=False)

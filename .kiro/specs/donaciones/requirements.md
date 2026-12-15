@@ -71,6 +71,18 @@ Formato EARS. Cada requisito tiene un identificador que se cita en `design.md`, 
 4. R8.4 IF el donante no tiene donaciones en el ejercicio THEN el sistema SHALL informar de ello y no emitir el certificado.
 5. R8.5 IF las donaciones del ejercicio cambian después de emitirlo THEN el sistema SHALL avisar de que el certificado ya no coincide con lo registrado.
 
+## R9 · Donaciones periódicas
+
+**Historia:** Como administradora, quiero programar las donaciones periódicas de un donante y registrar cada cuota cuando la reciba.
+
+1. R9.1 El sistema SHALL permitir programar una recurrencia con donante, importe por cuota, periodicidad (mensual, trimestral, semestral o anual), fecha de inicio, fecha de finalización opcional, forma de pago prevista y destino.
+2. R9.2 Programar una recurrencia SHALL NOT registrar donaciones ni simular cobros: la aplicación no realiza cargos.
+3. R9.3 El sistema SHALL calcular las cuotas vencidas de las recurrencias activas y mostrarlas como «pendientes de confirmar».
+4. R9.4 WHEN se confirma una cuota como recibida THEN el sistema SHALL crear una donación vinculada a la recurrencia y a la fecha de la cuota, con una fecha de recepción no posterior a hoy.
+5. R9.5 El sistema SHALL impedir registrar dos veces la misma cuota (índice único por recurrencia y fecha de cuota).
+6. R9.6 Una recurrencia SHALL poder pausarse, reactivarse y cancelarse; la cancelación es definitiva y conserva las donaciones ya recibidas. Las recurrencias pausadas o canceladas no generan cuotas pendientes.
+7. R9.7 El sistema SHALL mostrar las recurrencias existentes y, para cada una, el historial de donaciones recibidas.
+
 ## Fuera de alcance
 
 - Usuarios y contraseñas.

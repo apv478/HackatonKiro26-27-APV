@@ -50,6 +50,6 @@ Estado: `[x]` hecho y probado · `[ ]` pendiente. Cada tarea indica la rama y lo
 ## Mejoras pendientes (fuera del núcleo)
 
 - [x] M1 Certificado anual por ejercicio (`feature/annual-certificates`). _(R8)_
-- [ ] M2 Donaciones periódicas.
+- [x] M2 Donaciones periódicas: planes, estados y confirmación de cuotas sin duplicados (`feature/recurring-donations`). _(R9)_
 - [ ] D1 Simulador de deducción IRPF con donantes recurrentes.
 - [ ] D2 Exportación para el modelo 182.

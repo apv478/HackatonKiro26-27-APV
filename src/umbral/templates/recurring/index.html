@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Donaciones periódicas{% endblock %}
+{% block content %}
+<section class="page-head" aria-labelledby="titulo">
+  <p class="kicker">Compromisos programados</p>
+  <h1 id="titulo">Donaciones <span class="accent">periódicas</span></h1>
+  <p class="lede">Una recurrencia es un compromiso, no un cobro: la aplicación no realiza cargos. Cada cuota vencida queda pendiente hasta que confirmes que el dinero se ha recibido.</p>
+  <div class="actions">
+    <a class="btn btn-primary" href="{{ url_for('recurring.create') }}">{{ icon("plus") }} Nueva donación periódica</a>
+  </div>
+</section>
+
+<div class="table-wrap">
+  <table class="table-stack">
+    <caption>{{ plans|length }} {{ "recurrencia" if plans|length == 1 else "recurrencias" }}</caption>
+    <thead>
+      <tr>
+        <th scope="col">Donante</th>
+        <th scope="col" class="num">Cuota</th>
+        <th scope="col">Periodicidad</th>
+        <th scope="col">Estado</th>
+        <th scope="col">Próxima cuota</th>
+        <th scope="col" class="num">Pendientes de confirmar</th>
+        <th scope="col" class="num">Recibido</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in plans %}
+      <tr>
+        <td data-label="Donante"><a href="{{ url_for('recurring.detail', recurring_id=row.plan.id) }}">{{ row.plan.donor_name }}</a></td>
+        <td data-label="Cuota" class="num">{{ row.plan.amount_cents|eur }}</td>
+        <td data-label="Periodicidad">{{ frequencies[row.plan.frequency] }}</td>
+        <td data-label="Estado">{{ statuses[row.plan.status] }}</td>
+        <td data-label="Próxima cuota">{{ row.upcoming|date_es if row.upcoming else "—" }}</td>
+        <td data-label="Pendientes" class="num">{{ row.pending }}</td>
+        <td data-label="Recibido" class="num">{{ row.plan.received_cents|eur }} ({{ row.plan.received_count }})</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="empty">No hay donaciones periódicas programadas.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
