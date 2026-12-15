@@ -13,10 +13,7 @@ Proyecto del **Hackathon Kiro AWS × Campus Digital FP** (15 de diciembre de 202
 - Briefing original del reto: [docs/briefing.md](docs/briefing.md)
 - Arquitectura: [docs/arquitectura.md](docs/arquitectura.md)
 - Especificaciones Kiro: [.kiro/specs/donaciones/](.kiro/specs/donaciones/)
-- Guía para entender y modificar el código: [docs/GUIA_CODIGO.md](docs/GUIA_CODIGO.md)
 - Modelo 182 (alcance y limitaciones): [docs/modelo-182.md](docs/modelo-182.md)
-- Guion del pitch: [docs/pitch.md](docs/pitch.md)
-- Auditoría de release: [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md)
 
 ---
 

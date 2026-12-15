@@ -9,3 +9,8 @@ instance/
 .DS_Store
 Thumbs.db
 .claude/
+
+# Apuntes personales (no se publican)
+docs/pitch.md
+docs/GUIA_CODIGO.md
+docs/RELEASE_CHECKLIST.md

@@ -59,5 +59,5 @@ Estado: `[x]` hecho y probado · `[ ]` pendiente. Cada tarea indica la rama y lo
 
 - [x] 7.1 Limpieza de código: duplicados, código muerto, lógica fuera de plantillas (`maintenance/code-cleanup`).
 - [x] 7.2 Revisión de Markdown y coherencia documentación–código (`docs/markdown-review`).
-- [x] 7.3 Guía del código `docs/GUIA_CODIGO.md` (`docs/code-guide`).
+- [x] 7.3 Guía de aprendizaje del código (`docs/code-guide`; documento de uso interno, no publicado).
 - [x] 7.4 Integración: contraste y 320 px en pantallas nuevas, README, arquitectura, guía y specs actualizados (`maintenance/integration-quality`).
