@@ -22,11 +22,13 @@ src/umbral/
   money.py         importes en céntimos (int) y formato es-ES
   certificates.py  composición del certificado (sin HTML)
   security.py      CSRF y cabeceras de seguridad
+  seed.py          carga de datos sintéticos
   views/           blueprints Flask (presentación)
   templates/       Jinja2
   static/          css, js, brand (SVG)
-data/seed.py       datos sintéticos reproducibles
+data/datos_sinteticos.json   datos sintéticos reproducibles
 tests/             pytest
+run.py             arranque (python run.py) y carga de datos (python run.py --seed)
 ```
 
 ## Reglas
