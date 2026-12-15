@@ -20,6 +20,7 @@ src/umbral/
   repository.py    consultas (persistencia)
   validators.py    validación de NIF, importes, fechas y textos
   money.py         importes en céntimos (int) y formato es-ES
+  dates.py         fechas en formato largo español
   certificates.py  composición del certificado (sin HTML)
   security.py      CSRF y cabeceras de seguridad
   seed.py          carga de datos sintéticos

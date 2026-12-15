@@ -16,8 +16,8 @@ Navegador ──HTTP──▶ security.py (CSRF + cabeceras)
                         │
         ┌───────────────┼──────────────────┐
         ▼               ▼                  ▼
-  validators.py   certificates.py      money.py
-  (entradas)      (textos art. 24)     (céntimos ⇄ €)
+  validators.py   certificates.py      money.py / dates.py
+  (entradas)      (textos art. 24)     (céntimos ⇄ €, fechas)
         │               │
         └──────┬────────┘
                ▼

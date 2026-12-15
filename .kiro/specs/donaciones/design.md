@@ -17,7 +17,7 @@ Navegador ──HTTP──▶ views/ (blueprints)  ── presentación, formula
 ```
 
 - `create_app(config)` crea la app; los tests usan una base de datos temporal.
-- Sin JavaScript obligatorio. Un único script opcional (`static/js/app.js`) añade el botón «Imprimir» y confirma acciones.
+- Sin JavaScript obligatorio. Un único script opcional (`static/js/app.js`) muestra el botón «Imprimir o guardar PDF» y lleva el foco al resumen de errores de los formularios.
 
 ## Modelo de datos
 
@@ -60,7 +60,9 @@ certificates(id, donation_id UNIQUE → donations.id, number TEXT UNIQUE,
 | `GET /donantes/<id>` | Ficha e histórico (R3.4) |
 | `GET /donaciones?donante=&anio=` | Histórico (R3.4) |
 | `GET/POST /donaciones/nueva` | Registro (R3) |
-| `GET /donaciones/<id>/certificado` | Certificado imprimible (R4) |
+| `GET /donaciones/<id>` | Detalle de una donación (R3) |
+| `GET /donaciones/<id>/certificado` | Consultar el certificado o la pantalla para emitirlo (R4) |
+| `POST /donaciones/<id>/certificado` | Emitir el certificado y asignarle número (R4.2) |
 | `GET /aviso-legal`, `/privacidad`, `/accesibilidad` | Textos legales (R7.1) |
 
 ## Seguridad
