@@ -6,8 +6,10 @@ del Real Decreto-ley 6/2023, de 19 de diciembre (art. 129), en vigor desde el 1 
 * Art. 19 (IRPF): primeros 250 € de la base de deducción al 80 %; el resto al 40 %, o al 45 % si en los
   dos períodos impositivos inmediatos anteriores se donó a la misma entidad y el importe de este ejercicio
   y el del anterior es igual o superior, en cada uno, al del ejercicio inmediato anterior.
-  Apartado 2: la base computa para el límite del art. 69.1 de la Ley 35/2006 del IRPF (10 % de la base
-  liquidable, junto con otras deducciones de ese artículo).
+  Apartado 2: la base computa para el límite del art. 69.1 de la Ley 35/2006 del IRPF: la base de la
+  deducción por donativos (art. 68.3 LIRPF) no puede exceder del 10 % de la base liquidable (límite propio,
+  separado del de la deducción del art. 68.5). Ni el art. 19 ni los arts. 68.3 y 69 de la LIRPF prevén
+  aplicar el exceso en ejercicios siguientes (a diferencia del art. 20 para Sociedades).
 * Art. 20 (Impuesto sobre Sociedades): 40 % de la base, 50 % con la misma condición de recurrencia.
   La base no puede exceder del 15 % de la base imponible; el exceso puede aplicarse en los 10 años siguientes.
 * Art. 22: la Ley de Presupuestos puede elevar hasta 5 puntos porcentajes y límites para actividades
@@ -109,10 +111,12 @@ def simulate(regime, year, donation_cents, recurrent=False, limit_base_cents=Non
             sim.lines.append((label, rest, rest_rate, percent_of(rest, rest_rate)))
         sim.notes.append("Art. 19 de la Ley 49/2002. Deducción en la cuota íntegra del IRPF.")
         if limit_base_cents is not None:
-            sim.notes.append("Límite: 10 % de la base liquidable (art. 69.1 de la Ley 35/2006), compartido con "
-                             "otras donaciones y deducciones de ese artículo. El simulador solo considera esta donación.")
+            sim.notes.append("Límite: 10 % de la base liquidable (art. 69.1 de la Ley 35/2006), común a todos los "
+                             "donativos del art. 68.3 de esa ley. El simulador solo considera esta donación.")
             if sim.excess_cents:
-                sim.notes.append("En el IRPF, la parte de la base que supera el límite no genera deducción.")
+                sim.notes.append("En el IRPF, la parte de la base que supera el límite no genera deducción: ni el "
+                                 "art. 19 de la Ley 49/2002 ni los arts. 68.3 y 69 de la Ley 35/2006 prevén "
+                                 "aplicarla en ejercicios siguientes.")
         else:
             sim.notes.append("No se ha aplicado el límite del 10 % de la base liquidable porque no se ha indicado.")
     else:
