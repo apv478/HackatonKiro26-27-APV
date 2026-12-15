@@ -94,6 +94,16 @@ Formato EARS. Cada requisito tiene un identificador que se cita en `design.md`, 
 5. R10.5 El simulador SHALL identificarse como orientativo y no sustituir el asesoramiento fiscal; no modela deducciones autonómicas ni actividades prioritarias.
 6. R10.6 El simulador SHALL poder precargar el importe y la condición de recurrencia a partir del histórico de un donante.
 
+## R11 · Exportación auxiliar para el modelo 182
+
+**Historia:** Como administradora, quiero preparar la declaración informativa de donativos sin copiar los datos a mano.
+
+1. R11.1 El sistema SHALL permitir elegir el ejercicio y SHALL agrupar por donante las donaciones de ese ejercicio.
+2. R11.2 Para cada declarado SHALL calcular los campos del registro de tipo 2, clave A, del diseño de registro de la AEAT (NIF, nombre normalizado, código de provincia, porcentaje de deducción, importe, naturaleza y recurrencia).
+3. R11.3 El sistema SHALL validar la entidad declarante y cada registro, mostrar los errores y avisos, y SHALL NOT permitir la descarga mientras haya errores.
+4. R11.4 La descarga SHALL ser un CSV identificado como exportación auxiliar (nombre del archivo, primera línea y pantalla), no como fichero oficial de presentación.
+5. R11.5 La vista previa SHALL ocultar parcialmente los NIF; la descarga SHALL requerir token CSRF y enviarse sin caché.
+
 ## Fuera de alcance
 
 - Usuarios y contraseñas.
