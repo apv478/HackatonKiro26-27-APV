@@ -61,6 +61,16 @@ Formato EARS. Cada requisito tiene un identificador que se cita en `design.md`, 
 3. R7.3 Todas las consultas SHALL ser parametrizadas.
 4. R7.4 La demo SHALL cargarse con datos sintéticos reproducibles (`python run.py --seed`, a partir de `data/datos_sinteticos.json`), validados con las mismas reglas que la interfaz.
 
-## Fuera de alcance (posibles mejoras)
+## R8 · Certificado anual
 
-- Certificado anual por ejercicio, simulador de IRPF, exportación del modelo 182, usuarios y contraseñas.
+**Historia:** Como administradora, quiero emitir un único certificado con todas las donaciones de un donante en un ejercicio.
+
+1. R8.1 WHEN se eligen un donante y un ejercicio THEN el sistema SHALL recuperar todas sus donaciones en dinero de ese ejercicio y mostrar el total.
+2. R8.2 El certificado anual SHALL contener lo exigido en R4.1, con el importe total en cifra y en letra y un desglose con la fecha, el importe, la forma de pago y el destino de cada donación.
+3. R8.3 El certificado anual SHALL tener número correlativo por ejercicio (`UMB-AN-AAAA-NNNN`), único por donante y ejercicio; la reimpresión SHALL conservar el número.
+4. R8.4 IF el donante no tiene donaciones en el ejercicio THEN el sistema SHALL informar de ello y no emitir el certificado.
+5. R8.5 IF las donaciones del ejercicio cambian después de emitirlo THEN el sistema SHALL avisar de que el certificado ya no coincide con lo registrado.
+
+## Fuera de alcance
+
+- Usuarios y contraseñas.

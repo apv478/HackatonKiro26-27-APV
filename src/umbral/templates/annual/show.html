@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% from "partials/forms.html" import csrf %}
+{% block title %}Certificado anual {{ year }} · {{ donor.name }}{% endblock %}
+{% block content %}
+<div class="no-print">
+  <section class="page-head" aria-labelledby="titulo">
+    <p class="kicker">Certificado anual · ejercicio {{ year }}</p>
+    <h1 id="titulo">{{ donor.name }}</h1>
+    <p class="lede">{{ donations|length }} {{ "donación" if donations|length == 1 else "donaciones" }} en {{ year }} · total {{ total_cents|eur }}</p>
+    <div class="actions">
+      {% if doc %}<button class="btn btn-primary" type="button" data-print hidden>{{ icon("print") }} Imprimir o guardar PDF</button>{% endif %}
+      <a class="btn btn-ghost" href="{{ url_for('annual.index') }}">Elegir otro</a>
+      <a class="btn btn-ghost" href="{{ url_for('donors.detail', donor_id=donor.id) }}">Ver donante</a>
+    </div>
+  </section>
+
+  {% if reasons %}
+  <div class="cert-blocked" role="alert">
+    <h2>No se puede emitir</h2>
+    <ul>{% for r in reasons %}<li>{{ r }}</li>{% endfor %}</ul>
+    <p><a class="btn btn-primary" href="{{ url_for('entity.edit') }}">Ir a la ficha de la entidad</a></p>
+  </div>
+  {% elif not donations %}
+  <div class="cert-blocked" role="status">
+    <h2>Sin donaciones en {{ year }}</h2>
+    <p>{{ donor.name }} no tiene donaciones registradas en el ejercicio {{ year }}, así que no hay nada que certificar.</p>
+  </div>
+  {% elif not certificate %}
+  <form class="form" method="post" action="{{ url_for('annual.issue', donor_id=donor.id, year=year) }}">
+    {{ csrf() }}
+    <h2 class="section-title">Donaciones que se certificarán</h2>
+    <ul>
+      {% for d in donations %}<li>{{ d.date|date_es }} · {{ d.amount_cents|eur }} · {{ d.purpose }}</li>{% endfor %}
+    </ul>
+    <p>Al emitirlo se le asigna un número correlativo del ejercicio {{ year }} que se conserva en las reimpresiones.</p>
+    <div class="actions">
+      <button class="btn btn-primary" type="submit">{{ icon("doc") }} Emitir certificado anual</button>
+    </div>
+  </form>
+  {% elif outdated %}
+  <p class="flash flash-error" role="alert">Atención: después de emitir este certificado ({{ certificate.donation_count }} donaciones, {{ certificate.total_cents|eur }}) han cambiado las donaciones registradas de {{ year }}. El documento muestra los datos actuales; revisa si debe sustituirse.</p>
+  {% endif %}
+</div>
+
+{% if doc %}
+{% include "certificates/_document.html" %}
+{% endif %}
+{% endblock %}

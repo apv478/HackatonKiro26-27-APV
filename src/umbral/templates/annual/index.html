@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Certificados anuales{% endblock %}
+{% block content %}
+<section class="page-head" aria-labelledby="titulo">
+  <p class="kicker">Certificados fiscales</p>
+  <h1 id="titulo">Certificado <span class="accent">anual</span></h1>
+  <p class="lede">Un solo certificado con todas las donaciones en dinero de una persona o entidad durante un ejercicio.</p>
+</section>
+
+{% if not donors or not years %}
+<p class="flash flash-info">Todavía no hay donaciones registradas. Registra alguna para poder emitir certificados anuales.</p>
+{% else %}
+<form class="form" method="get" action="{{ url_for('annual.index') }}">
+  <h2 class="section-title">Elegir donante y ejercicio</h2>
+  <div class="form-grid">
+    <div class="field">
+      <label for="f-donante">Donante <span class="req">(obligatorio)</span></label>
+      <select id="f-donante" name="donante" required aria-required="true">
+        {% for d in donors %}<option value="{{ d.id }}">{{ d.name }} · {{ d.nif|mask_nif }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="f-anio">Ejercicio fiscal <span class="req">(obligatorio)</span></label>
+      <select id="f-anio" name="anio" required aria-required="true">
+        {% for y in years %}<option value="{{ y }}"{% if y|int == default_year %} selected{% endif %}>{{ y }}</option>{% endfor %}
+      </select>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="btn btn-primary" type="submit">{{ icon("doc") }} Ver certificado anual</button>
+  </div>
+</form>
+{% endif %}
+
+<section aria-labelledby="emitidos">
+  <h2 id="emitidos" class="section-title">Certificados anuales emitidos</h2>
+  <div class="table-wrap">
+    <table class="table-stack">
+      <caption class="visually-hidden">Certificados anuales emitidos</caption>
+      <thead>
+        <tr><th scope="col">Número</th><th scope="col">Donante</th><th scope="col">Ejercicio</th><th scope="col" class="num">Total certificado</th><th scope="col">Emitido</th></tr>
+      </thead>
+      <tbody>
+        {% for c in issued %}
+        <tr>
+          <td data-label="Número"><a href="{{ url_for('annual.show', donor_id=c.donor_id, year=c.year) }}">{{ c.number }}</a></td>
+          <td data-label="Donante">{{ c.donor_name }}</td>
+          <td data-label="Ejercicio">{{ c.year }}</td>
+          <td data-label="Total" class="num">{{ c.total_cents|eur }}</td>
+          <td data-label="Emitido">{{ c.issued_at|date_es }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="empty">Todavía no se ha emitido ningún certificado anual.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

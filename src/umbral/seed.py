@@ -14,7 +14,7 @@ def load(path):
     """Valida cada registro con los mismos validadores que la interfaz y lo inserta."""
     data = json.loads(path.read_text(encoding="utf-8"))
     db = get_db()
-    db.executescript("DROP TABLE IF EXISTS certificates; DROP TABLE IF EXISTS donations; "
+    db.executescript("DROP TABLE IF EXISTS annual_certificates; DROP TABLE IF EXISTS certificates; DROP TABLE IF EXISTS donations; "
                      "DROP TABLE IF EXISTS donors; DROP TABLE IF EXISTS entity;")
     init_db(db)
 
