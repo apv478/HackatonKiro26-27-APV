@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Donación de {{ donation.donor_name }}{% endblock %}
+{% block content %}
+<section class="page-head" aria-labelledby="titulo">
+  <p class="kicker">Donación registrada</p>
+  <h1 id="titulo">{{ donation.amount_cents|eur }}</h1>
+  <p class="lede">De <a href="{{ url_for('donors.detail', donor_id=donation.donor_id) }}">{{ donation.donor_name }}</a>, el {{ donation.date|date_es }}.</p>
+</section>
+
+<div class="form">
+  <h2 class="section-title">Detalle</h2>
+  <dl class="facts">
+    <dt>Donante</dt><dd>{{ donation.donor_name }} <span class="mono">({{ donation.donor_nif|mask_nif }})</span></dd>
+    <dt>Fecha</dt><dd>{{ donation.date|date_es }}</dd>
+    <dt>Importe</dt><dd>{{ donation.amount_cents|eur }}</dd>
+    <dt>Forma de pago</dt><dd>{{ donation.payment_method|payment_label }}</dd>
+    <dt>Destino</dt><dd>{{ donation.purpose }}</dd>
+  </dl>
+  <div class="actions">
+    {% if 'certificates.show' in nav_endpoints %}
+    <a class="btn btn-primary" href="{{ url_for('certificates.show', donation_id=donation.id) }}">{{ icon("doc") }} {{ "Ver certificado" if donation.certificate_number else "Emitir certificado" }}</a>
+    {% endif %}
+    <a class="btn btn-ghost" href="{{ url_for('donations.create', donante=donation.donor_id) }}">{{ icon("plus") }} Otra donación de este donante</a>
+  </div>
+</div>
+{% endblock %}

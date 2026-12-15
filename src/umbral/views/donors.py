@@ -56,7 +56,7 @@ def edit(donor_id):
 @bp.get("/<int:donor_id>")
 def detail(donor_id):
     donor = repository.get_donor(donor_id) or abort(404)
-    donations = repository.list_donations(donor_id=donor_id) if hasattr(repository, "list_donations") else []
+    donations = repository.list_donations(donor_id=donor_id)
     return render_template("donors/detail.html", donor=donor, donations=donations, kinds=DONOR_KINDS)
 
 

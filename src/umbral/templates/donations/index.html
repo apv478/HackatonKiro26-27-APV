@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Donaciones{% endblock %}
+{% block content %}
+<section class="page-head" aria-labelledby="titulo">
+  <p class="kicker">Histórico</p>
+  <h1 id="titulo">Donaciones</h1>
+  <div class="actions">
+    <a class="btn btn-primary" href="{{ url_for('donations.create') }}">{{ icon("plus") }} Registrar donación</a>
+  </div>
+</section>
+
+<form class="search" method="get" action="{{ url_for('donations.index') }}" aria-label="Filtrar donaciones">
+  <div class="field">
+    <label for="f-donante">Donante</label>
+    <select id="f-donante" name="donante">
+      <option value="">Todos los donantes</option>
+      {% for d in donors %}<option value="{{ d.id }}"{% if d.id == selected_donor %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="f-anio">Ejercicio</label>
+    <select id="f-anio" name="anio">
+      <option value="">Todos los años</option>
+      {% for y in years %}<option value="{{ y }}"{% if y|int == selected_year %} selected{% endif %}>{{ y }}</option>{% endfor %}
+    </select>
+  </div>
+  <button class="btn" type="submit">Filtrar</button>
+  {% if selected_donor or selected_year %}<a class="btn btn-ghost" href="{{ url_for('donations.index') }}">Quitar filtros</a>{% endif %}
+</form>
+
+<div class="table-wrap">
+  <table class="table-stack">
+    <caption>{{ donations|length }} {{ "donación" if donations|length == 1 else "donaciones" }} · {{ total|eur }}</caption>
+    <thead>
+      <tr>
+        <th scope="col">Fecha</th>
+        <th scope="col">Donante</th>
+        <th scope="col">Destino</th>
+        <th scope="col">Forma de pago</th>
+        <th scope="col" class="num">Importe</th>
+        <th scope="col">Certificado</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for d in donations %}
+      <tr>
+        <td data-label="Fecha">{{ d.date|date_es }}</td>
+        <td data-label="Donante"><a href="{{ url_for('donors.detail', donor_id=d.donor_id) }}">{{ d.donor_name }}</a></td>
+        <td data-label="Destino">{{ d.purpose }}</td>
+        <td data-label="Forma de pago">{{ d.payment_method|payment_label }}</td>
+        <td data-label="Importe" class="num">{{ d.amount_cents|eur }}</td>
+        <td data-label="Certificado">
+          {% if 'certificates.show' in nav_endpoints %}
+          <a href="{{ url_for('certificates.show', donation_id=d.id) }}">{{ d.certificate_number or "Emitir" }}<span class="visually-hidden"> certificado de {{ d.donor_name }}, {{ d.date|date_es }}</span></a>
+          {% else %}—{% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="empty">No hay donaciones con estos filtros.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
