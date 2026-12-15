@@ -44,7 +44,7 @@ Estado: `[x]` hecho y probado · `[ ]` pendiente. Cada tarea indica la rama y lo
 
 - [x] 6.1 Revisión de contraste (script) y responsive a 320 px en todas las pantallas. _(R6)_
 - [x] 6.2 Tests de integración: 74 en verde al cerrar la fase 6 (131 tras las ampliaciones).
-- [x] 6.3 README, checklists, arquitectura y pitch.
+- [x] 6.3 README, checklists y arquitectura; guion del pitch como documento interno, no publicado.
 - [ ] 6.4 Prueba con lector de pantalla (NVDA).
 
 ## Mejoras pendientes (fuera del núcleo)
