@@ -16,6 +16,7 @@ Proyecto del **Hackathon Kiro AWS × Campus Digital FP** (15 de diciembre de 202
 - Guía para entender y modificar el código: [docs/GUIA_CODIGO.md](docs/GUIA_CODIGO.md)
 - Modelo 182 (alcance y limitaciones): [docs/modelo-182.md](docs/modelo-182.md)
 - Guion del pitch: [docs/pitch.md](docs/pitch.md)
+- Auditoría de release: [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md)
 
 ---
 
@@ -83,7 +84,7 @@ La base de datos SQLite se crea en `instance/umbral.db` (excluida de Git). No ha
 | Mejora | Certificado anual que agrupa las donaciones de un ejercicio | Hecho |
 | Mejora | Donaciones periódicas | Hecho: programación y confirmación de cuotas recibidas, sin cobros |
 | Desafío | Simulador de deducción en el IRPF con donantes recurrentes | Hecho, orientativo (2024–2026), también para Sociedades |
-| Desafío | Exportación para el modelo 182 | Parcial: exportación **auxiliar** validada; no genera el fichero oficial |
+| Desafío | Exportación para el modelo 182 | Parcial: exportación **auxiliar** con validación de datos; no genera el fichero oficial ni se ha validado con la AEAT |
 
 ### Limitaciones conocidas
 

@@ -32,5 +32,5 @@ Lo que antes eran días de papeleo ahora son segundos por certificado, sin error
 ### Preguntas probables del jurado
 
 - **¿El certificado es válido?** Incluye todo el contenido del art. 24, pero es una demo con datos ficticios y lo indica en el propio documento. Para uso real lo revisaría una asesoría fiscal.
-- **¿Por qué no hay usuarios?** Prioridad al núcleo y a las mejoras; es el siguiente paso, junto al fichero oficial del modelo 182 (hoy se entrega una exportación auxiliar validada).
+- **¿Por qué no hay usuarios?** Prioridad al núcleo y a las mejoras; es el siguiente paso, junto al fichero oficial del modelo 182 (hoy se entrega una exportación auxiliar que comprueba los datos, no un fichero validado por la AEAT).
 - **¿Cómo se garantiza la accesibilidad?** Regla de steering, hook que revisa cada plantilla, script de contraste y prueba a 320 px.

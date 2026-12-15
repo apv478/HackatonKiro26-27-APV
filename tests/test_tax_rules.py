@@ -125,3 +125,10 @@ def test_simulator_prefills_from_donor_history(client):
     html = client.get(f"/fiscal/simulador?donante={did}&anio=2026").get_data(as_text=True)
     assert 'value="120,00"' in html
     assert "Cumple la condición de recurrencia" in html and 'name="recurrent" value="1" checked' in html
+
+
+def test_irpf_limit_notes_cite_verified_articles():
+    sim = simulate("irpf", 2026, 500_000, limit_base_cents=2_000_000)
+    notes = " ".join(sim.notes)
+    assert "art. 68.3" in notes and "art. 69.1" in notes
+    assert "ejercicios siguientes" in notes  # el exceso no se arrastra en el IRPF

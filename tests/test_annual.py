@@ -88,3 +88,10 @@ def test_annual_index_redirects_to_selection(client):
     response = client.get(f"/certificados-anuales?donante={did}&anio=2026")
     assert response.status_code == 302
     assert response.headers["Location"].endswith(f"/certificados-anuales/{did}/2026")
+
+
+def test_breakdown_column_headers_are_not_forced_to_40_percent(client):
+    # Regresión (auditoría de release): `.cert-table th { width: 40% }` estrechaba la columna «Destino».
+    css = client.get("/static/css/umbral.css").get_data(as_text=True)
+    assert '.cert-table th[scope="row"] { width: 40%; }' in css
+    assert ".cert-table th { width: 40%" not in css
