@@ -169,7 +169,7 @@ def issue_certificate(donation_id, donation_date, issued_on):
         return existing
     db = get_db()
     year = int(str(donation_date)[:4])
-    with db:  # transacción
+    with db:  # sqlite3: confirma al salir o deshace si hay excepción
         seq = db.execute("SELECT COALESCE(MAX(seq), 0) + 1 FROM certificates WHERE year = ?", (year,)).fetchone()[0]
         db.execute(
             "INSERT INTO certificates (donation_id, number, year, seq, issued_at) VALUES (?, ?, ?, ?, ?)",

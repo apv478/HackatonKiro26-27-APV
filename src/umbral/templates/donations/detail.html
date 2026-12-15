@@ -18,9 +18,7 @@
     <dt>Destino</dt><dd>{{ donation.purpose }}</dd>
   </dl>
   <div class="actions">
-    {% if 'certificates.show' in nav_endpoints %}
     <a class="btn btn-primary" href="{{ url_for('certificates.show', donation_id=donation.id) }}">{{ icon("doc") }} {{ "Ver certificado" if donation.certificate_number else "Emitir certificado" }}</a>
-    {% endif %}
     <a class="btn btn-ghost" href="{{ url_for('donations.create', donante=donation.donor_id) }}">{{ icon("plus") }} Otra donación de este donante</a>
   </div>
 </div>
