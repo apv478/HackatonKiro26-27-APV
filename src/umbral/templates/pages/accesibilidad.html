@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Accesibilidad{% endblock %}
+{% block content %}
+<section class="page-head" aria-labelledby="titulo">
+  <p class="kicker">Compromiso</p>
+  <h1 id="titulo">Accesibilidad</h1>
+  <p class="lede">Esta aplicación se ha diseñado para cumplir el nivel AA de las WCAG 2.1.</p>
+</section>
+<article class="prose">
+  <h2>Qué hemos tenido en cuenta</h2>
+  <ul>
+    <li>Se puede usar entera con el teclado, con el foco siempre visible y un enlace para saltar al contenido.</li>
+    <li>Contraste mínimo de 4,5:1 en el texto. El color nunca es la única forma de transmitir información.</li>
+    <li>Todos los campos tienen su etiqueta, y los errores se explican en texto junto al campo y en un resumen al principio del formulario.</li>
+    <li>Encabezados ordenados, regiones de página identificadas e idioma declarado en español.</li>
+    <li>Se adapta a pantallas desde 320 px de ancho y a una ampliación del 200 %, sin desplazamiento horizontal.</li>
+    <li>Respeta la preferencia de reducir el movimiento y el modo de alto contraste del sistema.</li>
+    <li>Los certificados se pueden imprimir o guardar como PDF desde el navegador.</li>
+  </ul>
+
+  <h2>Limitaciones conocidas</h2>
+  <p>Es un prototipo construido en un hackathon. No se ha hecho una auditoría externa ni pruebas completas con todos los lectores de pantalla.</p>
+
+  <h2>Contacto</h2>
+  <p>Si encuentras una barrera de accesibilidad, comunícala a la entidad para que podamos corregirla.</p>
+</article>
+{% endblock %}
