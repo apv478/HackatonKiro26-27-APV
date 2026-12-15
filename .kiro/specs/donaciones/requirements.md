@@ -59,7 +59,7 @@ Formato EARS. Cada requisito tiene un identificador que se cita en `design.md`, 
 1. R7.1 Aviso legal y política de privacidad SHALL estar enlazados en todas las páginas.
 2. R7.2 Todo formulario POST SHALL rechazar peticiones sin token CSRF válido (HTTP 400).
 3. R7.3 Todas las consultas SHALL ser parametrizadas.
-4. R7.4 La demo SHALL cargarse con datos sintéticos reproducibles (`python -m data.seed` o `flask --app umbral seed`).
+4. R7.4 La demo SHALL cargarse con datos sintéticos reproducibles (`python run.py --seed`, a partir de `data/datos_sinteticos.json`), validados con las mismas reglas que la interfaz.
 
 ## Fuera de alcance (posibles mejoras)
 
