@@ -154,7 +154,7 @@ Detalle en [docs/checklist-privacidad.md](docs/checklist-privacidad.md).
 ```
 .kiro/                 especificaciones, steering, skill y hooks de Kiro
 data/                  datos sintéticos de la demo
-docs/                  briefing, arquitectura, checklists y pitch
+docs/                  briefing, arquitectura, checklists y modelo 182
 src/umbral/            aplicación Flask
   certificates.py      composición de los certificados individual y anual (art. 24)
   recurring.py         reglas de las donaciones periódicas
