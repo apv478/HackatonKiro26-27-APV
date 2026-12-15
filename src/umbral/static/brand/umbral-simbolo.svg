@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-labelledby="t">
+  <title id="t">Símbolo de Fundación Umbral</title>
+  <!-- Marco de la puerta: el umbral que se cruza -->
+  <path d="M10 4H54V50H46V12H18V50H10Z" fill="#0b0b0d"/>
+  <!-- Haz diagonal: la apertura hacia un camino nuevo -->
+  <path d="M21 50L43 18V50Z" fill="#d7141a"/>
+  <!-- Escalón del umbral que avanza hacia delante -->
+  <path d="M6 54H62L57 61H1Z" fill="#0b0b0d"/>
+</svg>

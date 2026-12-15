@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Política de privacidad{% endblock %}
+{% block content %}
+<section class="page-head" aria-labelledby="titulo">
+  <p class="kicker">Información legal</p>
+  <h1 id="titulo">Privacidad</h1>
+  <p class="lede">Cómo trata Fundación Umbral los datos de las personas donantes.</p>
+</section>
+<article class="prose">
+  <p class="flash flash-info">Texto orientativo de demostración, redactado como borrador. En esta demo solo hay datos ficticios.</p>
+
+  <h2>Responsable del tratamiento</h2>
+  <p>Fundación Umbral (entidad ficticia), con los datos de contacto que figuran en su ficha.</p>
+
+  <h2>Finalidad</h2>
+  <p>Gestionar las donaciones recibidas y emitir los certificados de donativos que permiten a las personas donantes aplicar la deducción fiscal correspondiente.</p>
+
+  <h2>Base jurídica</h2>
+  <p>El cumplimiento de obligaciones legales de la entidad (artículo 6.1.c del RGPD), en relación con la Ley 49/2002 y la normativa tributaria, y el consentimiento de la persona donante para el registro de sus datos (artículo 6.1.a).</p>
+
+  <h2>Datos que tratamos</h2>
+  <p>Solo los imprescindibles para el certificado: nombre y apellidos o razón social, NIF y domicilio fiscal, y la fecha, importe, forma de pago y destino de cada donación. No pedimos teléfono, correo electrónico ni otros datos.</p>
+  <p>En los listados el NIF aparece parcialmente oculto. Completo solo se muestra en la ficha de la persona donante y en su certificado.</p>
+
+  <h2>Conservación</h2>
+  <p>Los datos se conservan mientras dure la relación y, después, durante los plazos de prescripción de las obligaciones fiscales.</p>
+
+  <h2>Destinatarios</h2>
+  <p>La Agencia Tributaria, cuando lo exija la ley (por ejemplo, en la declaración informativa de donativos). No se ceden datos a terceros con otros fines.</p>
+
+  <h2>Derechos</h2>
+  <p>Puedes ejercer los derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad dirigiéndote a la entidad, y presentar una reclamación ante la Agencia Española de Protección de Datos (aepd.es).</p>
+
+  <h2>Seguridad de esta aplicación</h2>
+  <ul>
+    <li>Funciona en local, sin servicios externos ni cookies de terceros.</li>
+    <li>Solo usa una cookie técnica de sesión para proteger los formularios frente a ataques CSRF.</li>
+    <li>Todas las entradas se validan en el servidor y las consultas a la base de datos son parametrizadas.</li>
+  </ul>
+</article>
+{% endblock %}

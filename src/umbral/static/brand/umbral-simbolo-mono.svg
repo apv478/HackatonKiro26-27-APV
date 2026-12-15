@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-labelledby="t">
+  <title id="t">Símbolo de Fundación Umbral, versión monocroma</title>
+  <g fill="currentColor">
+    <path d="M10 4H54V50H46V12H18V50H10Z"/>
+    <path d="M21 50L43 18V50Z"/>
+    <path d="M6 54H62L57 61H1Z"/>
+  </g>
+</svg>

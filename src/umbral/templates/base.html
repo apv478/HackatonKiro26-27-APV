@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Fundación Umbral{% endblock %} · Fundación Umbral (demo)</title>
+  <meta name="description" content="Gestión de donaciones y certificados fiscales de Fundación Umbral. Prototipo de demostración con datos ficticios.">
+  <link rel="icon" href="{{ url_for('static', filename='brand/favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/umbral.css') }}">
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <p class="demo-band"><strong>DEMO</strong> Prototipo de demostración: todos los datos son ficticios y los documentos no tienen validez fiscal.</p>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="{{ url_for('dashboard.index') }}">
+        <img src="{{ url_for('static', filename='brand/umbral-horizontal-oscuro.svg') }}" alt="Fundación Umbral, ir al panel" width="300" height="72">
+      </a>
+      {% if nav_items %}
+      <nav class="main-nav" aria-label="Principal">
+        <ul>
+          {% for item in nav_items %}
+          <li><a href="{{ url_for(item.endpoint) }}"{% if item.active %} aria-current="page"{% endif %}>{{ item.label }}</a></li>
+          {% endfor %}
+        </ul>
+      </nav>
+      {% endif %}
+    </div>
+  </header>
+
+  <main id="contenido" class="page" tabindex="-1">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      <div role="status">
+        {% for category, message in messages %}
+        <p class="flash flash-{{ category }}">{{ message }}</p>
+        {% endfor %}
+      </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <img src="{{ url_for('static', filename='brand/umbral-horizontal-oscuro.svg') }}" alt="" width="220" height="53">
+        <p class="footer-slogan">Cambia tu historia. <span>Abre camino.</span></p>
+        <p class="footer-note">Entidad ficticia creada para el Hackathon Kiro AWS × Campus Digital FP.</p>
+      </div>
+      <nav aria-label="Información legal">
+        <h2 class="visually-hidden">Información legal</h2>
+        <ul>
+          <li><a href="{{ url_for('pages.legal') }}">Aviso legal</a></li>
+          <li><a href="{{ url_for('pages.privacy') }}">Política de privacidad</a></li>
+          <li><a href="{{ url_for('pages.accessibility') }}">Accesibilidad</a></li>
+        </ul>
+      </nav>
+      <div>
+        <p class="footer-note">Proyecto presentado al hackathon de:</p>
+        <div class="event-logos">
+          <img src="{{ url_for('static', filename='img/event/aws-logo.png') }}" alt="AWS">
+          <img src="{{ url_for('static', filename='img/event/cfp-logo.png') }}" alt="Campus Digital FP">
+          <img src="{{ url_for('static', filename='img/event/apser-logo.png') }}" alt="Apser">
+        </div>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
