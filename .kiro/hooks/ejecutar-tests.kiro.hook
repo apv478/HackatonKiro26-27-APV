@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Ejecutar tests al guardar Python",
+  "description": "Cuando se guarda un archivo Python de src/ o tests/, ejecuta pytest y resume los fallos.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["src/**/*.py", "tests/**/*.py"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Se ha modificado código Python. Ejecuta `.venv\\Scripts\\python -m pytest -q` en la raíz del proyecto. Si hay fallos, explica la causa y propón la corrección mínima citando el requisito afectado de .kiro/specs/donaciones/requirements.md. No hagas commits."
+  }
+}

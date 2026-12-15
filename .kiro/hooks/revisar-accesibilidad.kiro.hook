@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Revisar accesibilidad de plantillas",
+  "description": "Al guardar una plantilla HTML, la revisa contra la regla de accesibilidad del proyecto.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["src/umbral/templates/**/*.html"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Revisa la plantilla modificada contra .kiro/steering/accesibilidad.md: un solo h1, jerarquía de encabezados, labels en todos los campos, errores con aria-describedby, alt en imágenes, tablas con caption y th scope, y textos en español. Lista solo los incumplimientos concretos con la línea."
+  }
+}
