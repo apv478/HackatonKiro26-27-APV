@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "partials/forms.html" import field, error_summary, csrf %}
+{% block title %}Ficha de la entidad{% endblock %}
+{% block content %}
+<section class="page-head" aria-labelledby="titulo">
+  <p class="kicker">Configuración</p>
+  <h1 id="titulo">La <span class="accent">entidad</span></h1>
+  <p class="lede">Estos datos aparecen en todos los certificados. La entidad y su NIF son ficticios.</p>
+</section>
+
+{{ error_summary(errors, labels) }}
+
+<form class="form" method="post" action="{{ url_for('entity.edit') }}" novalidate>
+  {{ csrf() }}
+  <h2 class="section-title">Identificación</h2>
+  <div class="form-grid">
+    {{ field("name", labels.name, values.get("name"), errors) }}
+    {{ field("nif", labels.nif, values.get("nif"), errors, hint="CIF con su carácter de control. Ejemplo ficticio: G99123457.", attrs='autocomplete="off" maxlength="12"') }}
+    {{ field("address", labels.address, values.get("address"), errors, wide=true) }}
+    {{ field("postal_code", labels.postal_code, values.get("postal_code"), errors, attrs='inputmode="numeric" maxlength="5"') }}
+    {{ field("city", labels.city, values.get("city"), errors) }}
+    {{ field("province", labels.province, values.get("province"), errors) }}
+  </div>
+
+  <h2 class="section-title">Régimen fiscal</h2>
+  <fieldset>
+    <legend>Condiciones para emitir certificados</legend>
+    <div class="choice">
+      <input type="checkbox" id="f-law" name="law_49_2002" value="1"{% if values.get("law_49_2002")|string == "1" %} checked{% endif %}>
+      <label for="f-law">Acogida al régimen fiscal especial de la Ley 49/2002, de 23 de diciembre</label>
+    </div>
+    <div class="choice">
+      <input type="checkbox" id="f-art16" name="beneficiary_art16" value="1"{% if values.get("beneficiary_art16")|string == "1" %} checked{% endif %}>
+      <label for="f-art16">Entidad beneficiaria del mecenazgo (artículo 16 de la Ley 49/2002)</label>
+    </div>
+    <p class="hint">Si alguna de las dos no está marcada, la aplicación no permite emitir certificados.</p>
+  </fieldset>
+
+  <h2 class="section-title">Firma de los certificados</h2>
+  <div class="form-grid">
+    {{ field("signer_name", labels.signer_name, values.get("signer_name"), errors) }}
+    {{ field("signer_role", labels.signer_role, values.get("signer_role"), errors, hint="Por ejemplo: Secretaria del Patronato.") }}
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-primary" type="submit">Guardar ficha</button>
+  </div>
+</form>
+{% endblock %}

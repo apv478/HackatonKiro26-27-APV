@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ "Página no encontrada" if error.code == 404 else "No se ha podido completar" }}{% endblock %}
+{% block content %}
+<section class="page-head" aria-labelledby="titulo">
+  <p class="kicker">Error {{ error.code }}</p>
+  <h1 id="titulo">{% if error.code == 404 %}Aquí no hay <span class="accent">camino</span>{% else %}Algo ha <span class="accent">fallado</span>{% endif %}</h1>
+  <p class="lede">{% if error.code == 404 %}La página que buscas no existe o se ha movido.{% else %}{{ error.description }}{% endif %}</p>
+  <div class="actions"><a class="btn btn-primary" href="{{ url_for('dashboard.index') }}">Volver al panel</a></div>
+</section>
+{% endblock %}

@@ -421,3 +421,9 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
   a { color: #111; text-decoration: none; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* ---------- Espaciado de formularios (sin estilos en línea: CSP) ---------- */
+.form > * + * { margin-top: 1.1rem; }
+.form .section-title { margin-top: 1.75rem; }
+.form .section-title:first-of-type { margin-top: 0; }
+.form .actions { margin-top: 1.75rem; }

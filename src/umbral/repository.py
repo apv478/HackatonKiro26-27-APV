@@ -1,0 +1,69 @@
+"""Persistencia. Todas las consultas son parametrizadas (R7.3)."""
+
+from .db import get_db
+
+ENTITY_FIELDS = ("name", "nif", "address", "postal_code", "city", "province",
+                 "law_49_2002", "beneficiary_art16", "signer_name", "signer_role")
+DONOR_FIELDS = ("kind", "name", "nif", "address", "postal_code", "city", "province")
+
+
+# ---------- Entidad (R1) ----------
+
+def get_entity():
+    return get_db().execute("SELECT * FROM entity WHERE id = 1").fetchone()
+
+
+def save_entity(data):
+    db = get_db()
+    assignments = ", ".join(f"{field} = ?" for field in ENTITY_FIELDS)
+    db.execute(
+        f"UPDATE entity SET {assignments}, updated_at = datetime('now') WHERE id = 1",
+        tuple(data[field] for field in ENTITY_FIELDS),
+    )
+    db.commit()
+
+
+# ---------- Donantes (R2) ----------
+
+def list_donors(query=""):
+    sql = """
+        SELECT d.*, COUNT(n.id) AS donation_count, COALESCE(SUM(n.amount_cents), 0) AS total_cents,
+               MAX(n.date) AS last_date
+        FROM donors d LEFT JOIN donations n ON n.donor_id = d.id
+    """
+    params = ()
+    query = (query or "").strip()
+    if query:
+        sql += " WHERE d.name LIKE ? ESCAPE '\\' OR d.nif LIKE ? ESCAPE '\\'"
+        like = "%" + query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+        params = (like, like.upper())
+    sql += " GROUP BY d.id ORDER BY d.name COLLATE NOCASE"
+    return get_db().execute(sql, params).fetchall()
+
+
+def get_donor(donor_id):
+    return get_db().execute("SELECT * FROM donors WHERE id = ?", (donor_id,)).fetchone()
+
+
+def find_donor_by_nif(nif):
+    return get_db().execute("SELECT * FROM donors WHERE nif = ?", (nif,)).fetchone()
+
+
+def create_donor(data):
+    db = get_db()
+    cursor = db.execute(
+        f"INSERT INTO donors ({', '.join(DONOR_FIELDS)}) VALUES ({', '.join('?' for _ in DONOR_FIELDS)})",
+        tuple(data[field] for field in DONOR_FIELDS),
+    )
+    db.commit()
+    return cursor.lastrowid
+
+
+def update_donor(donor_id, data):
+    db = get_db()
+    assignments = ", ".join(f"{field} = ?" for field in DONOR_FIELDS)
+    db.execute(
+        f"UPDATE donors SET {assignments}, updated_at = datetime('now') WHERE id = ?",
+        tuple(data[field] for field in DONOR_FIELDS) + (donor_id,),
+    )
+    db.commit()
