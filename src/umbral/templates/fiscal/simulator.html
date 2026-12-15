@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% from "partials/forms.html" import field, select, error_summary, csrf %}
+{% block title %}Simulador de deducciones{% endblock %}
+{% block content %}
+<section class="page-head" aria-labelledby="titulo">
+  <p class="kicker">Herramientas fiscales · orientativo</p>
+  <h1 id="titulo">Simulador <span class="accent">fiscal</span></h1>
+  <p class="lede">Calcula cuánto podría deducirse una persona o empresa por donar a la fundación y cuánto le cuesta realmente la donación.</p>
+</section>
+
+<p class="flash flash-info"><strong>Simulación orientativa.</strong> No sustituye el asesoramiento fiscal. Usa las reglas de los artículos 19 y 20 de la Ley 49/2002 vigentes desde 2024, sin deducciones autonómicas ni actividades prioritarias de mecenazgo.</p>
+
+<form class="form" method="get" action="{{ url_for('fiscal.simulator') }}" aria-labelledby="desde-donante">
+  <h2 id="desde-donante" class="section-title">Precargar desde un donante</h2>
+  <div class="form-grid">
+    <div class="field">
+      <label for="p-donante">Donante</label>
+      <select id="p-donante" name="donante">
+        {% for d in donors %}<option value="{{ d.id }}"{% if prefill and prefill.donor.id == d.id %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="p-anio">Ejercicio</label>
+      <select id="p-anio" name="anio">
+        {% for y in years %}<option value="{{ y }}"{% if values.year|int == y %} selected{% endif %}>{{ y }}</option>{% endfor %}
+      </select>
+    </div>
+  </div>
+  <div class="actions"><button class="btn" type="submit">Precargar</button></div>
+  {% if prefill %}
+  <p class="privacy-note">Datos de {{ prefill.donor.name }}: donado en {{ prefill.year - 2 }}: {{ prefill.totals[prefill.year - 2]|eur }}, en {{ prefill.year - 1 }}: {{ prefill.totals[prefill.year - 1]|eur }} y en {{ prefill.year }}: {{ prefill.totals[prefill.year]|eur }}.
+    {{ "Cumple" if prefill.recurrent else "No cumple" }} la condición de recurrencia (donaciones a la fundación en los dos ejercicios anteriores, sin bajar de un año a otro).</p>
+  {% endif %}
+</form>
+
+{{ error_summary(errors, labels) }}
+
+<form class="form" method="post" action="{{ url_for('fiscal.simulator') }}" novalidate>
+  {{ csrf() }}
+  <h2 class="section-title">Datos de la simulación</h2>
+  <div class="form-grid">
+    {{ select("regime", labels.regime, regimes.items(), values.regime, errors) }}
+    <div class="field">
+      <label for="f-year">{{ labels.year }} <span class="req">(obligatorio)</span></label>
+      {% if errors.year %}<p class="field-error" id="e-year">{{ errors.year }}</p>{% endif %}
+      <select id="f-year" name="year"{% if errors.year %} aria-invalid="true" aria-describedby="e-year"{% endif %}>
+        {% for y in years %}<option value="{{ y }}"{% if values.year == y|string %} selected{% endif %}>{{ y }}</option>{% endfor %}
+      </select>
+    </div>
+    {{ field("amount", labels.amount ~ " en euros", values.amount, errors, hint="Total donado a la fundación en el ejercicio.", attrs='inputmode="decimal" autocomplete="off" maxlength="15"') }}
+    {{ field("limit_base", labels.limit_base ~ " en euros", values.limit_base, errors, required=false, hint="Opcional. IRPF: base liquidable (límite del 10 %). Sociedades: base imponible (límite del 15 %).", attrs='inputmode="decimal" autocomplete="off" maxlength="15"') }}
+  </div>
+  <div class="choice">
+    <input type="checkbox" id="f-recurrent" name="recurrent" value="1"{% if values.recurrent == "1" %} checked{% endif %} aria-describedby="h-recurrent">
+    <label for="f-recurrent">Cumple la condición de recurrencia</label>
+  </div>
+  <p class="hint" id="h-recurrent">Ha donado a esta misma fundación en los dos ejercicios anteriores, y el importe de este año y el del anterior son iguales o superiores, cada uno, al del año inmediatamente anterior.</p>
+  <div class="actions"><button class="btn btn-primary" type="submit">Calcular</button></div>
+</form>
+
+{% if result %}
+<section aria-labelledby="resultado" role="status">
+  <h2 id="resultado" class="section-title">Resultado · {{ regimes[result.regime] }} · {{ result.year }}</h2>
+  <dl class="stats">
+    <div class="stat"><dt>Donación</dt><dd>{{ result.donation_cents|eur }}</dd></div>
+    <div class="stat stat-red"><dt>Deducción estimada</dt><dd>{{ result.deduction_cents|eur }}</dd></div>
+    <div class="stat stat-yellow"><dt>Coste efectivo</dt><dd>{{ result.effective_cost_cents|eur }}</dd></div>
+  </dl>
+  <div class="table-wrap">
+    <table class="table-stack">
+      <caption>Desglose del cálculo</caption>
+      <thead><tr><th scope="col">Concepto</th><th scope="col" class="num">Base</th><th scope="col" class="num">Porcentaje</th><th scope="col" class="num">Deducción</th></tr></thead>
+      <tbody>
+        <tr><td data-label="Concepto">Base aplicable{% if result.limit_cents is not none %} (límite: {{ result.limit_cents|eur }}){% endif %}</td><td data-label="Base" class="num">{{ result.base_cents|eur }}</td><td data-label="Porcentaje" class="num">—</td><td data-label="Deducción" class="num">—</td></tr>
+        {% for concept, base, rate, amount in result.lines %}
+        <tr><td data-label="Concepto">{{ concept }}</td><td data-label="Base" class="num">{{ base|eur }}</td><td data-label="Porcentaje" class="num">{{ rate }} %</td><td data-label="Deducción" class="num">{{ amount|eur }}</td></tr>
+        {% endfor %}
+        {% if result.excess_cents %}
+        <tr><td data-label="Concepto">Importe que supera el límite</td><td data-label="Base" class="num">{{ result.excess_cents|eur }}</td><td data-label="Porcentaje" class="num">—</td><td data-label="Deducción" class="num">0,00 €</td></tr>
+        {% endif %}
+      </tbody>
+      <tfoot><tr><th scope="row">Deducción estimada</th><td></td><td></td><td class="num"><strong>{{ result.deduction_cents|eur }}</strong></td></tr></tfoot>
+    </table>
+  </div>
+  <ul>{% for note in result.notes %}<li>{{ note }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% endblock %}
