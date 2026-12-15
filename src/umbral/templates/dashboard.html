@@ -1,9 +1,125 @@
 {% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
 {% block title %}Panel{% endblock %}
 {% block content %}
-<section class="page-head" aria-labelledby="titulo">
-  <p class="kicker">Gestión de donaciones</p>
+<section class="page-head hero" aria-labelledby="titulo">
+  <p class="kicker">Panel de la fundación</p>
   <h1 id="titulo">Abre <span class="accent">camino</span></h1>
-  <p class="lede">Registra donantes y donaciones y emite certificados fiscales de la Ley 49/2002 en un minuto.</p>
+  <p class="lede">Registra donantes y donaciones y emite certificados fiscales de la Ley 49/2002. Cifras calculadas en tiempo real con los datos ficticios de la demo.</p>
 </section>
+
+{% if entity_issues %}
+<div class="flash flash-error" role="alert">
+  La entidad todavía no puede emitir certificados: {{ entity_issues|join(" ") }}
+  <a href="{{ url_for('entity.edit') }}">Completar la ficha</a>
+</div>
+{% endif %}
+
+<section aria-labelledby="indicadores">
+  <h2 id="indicadores" class="visually-hidden">Indicadores</h2>
+  <dl class="stats">
+    <div class="stat stat-red"><dt>Total recaudado</dt><dd>{{ stats.total_cents|eur }}</dd></div>
+    <div class="stat"><dt>Donantes</dt><dd>{{ stats.donor_count }}</dd></div>
+    <div class="stat stat-yellow"><dt>Donaciones</dt><dd>{{ stats.donation_count }}</dd></div>
+    <div class="stat stat-blue"><dt>Donación media</dt><dd>{{ stats.average_cents|eur }}</dd></div>
+  </dl>
+</section>
+
+{% if stats.donor_count == 0 %}
+<section class="slab on-dark" aria-labelledby="empezar">
+  <h2 id="empezar">Empieza aquí</h2>
+  <p>Todavía no hay datos. Da de alta al primer donante y registra su donación.</p>
+  <div class="actions">
+    <a class="btn btn-yellow" href="{{ url_for('donors.create') }}">{{ icon("plus") }} Primer donante</a>
+  </div>
+  <p class="muted">Para la demo puedes cargar datos ficticios con <code>python run.py --seed</code>.</p>
+</section>
+{% endif %}
+
+<section class="slab on-dark" aria-labelledby="accesos">
+  <h2 id="accesos">Accesos rápidos</h2>
+  <ul class="quick-links">
+    <li><a href="{{ url_for('donations.create') }}"><span>Nueva donación</span>{{ icon("coin") }}</a></li>
+    <li><a href="{{ url_for('donors.create') }}"><span>Nuevo donante</span>{{ icon("person") }}</a></li>
+    <li><a href="{{ url_for('donations.index') }}"><span>Certificados</span>{{ icon("doc") }}</a></li>
+    <li><a href="{{ url_for('entity.edit') }}"><span>Ficha de la entidad</span>{{ icon("door") }}</a></li>
+  </ul>
+</section>
+
+<div class="split">
+  <section aria-labelledby="recientes">
+    <h2 id="recientes" class="section-title">Donaciones recientes</h2>
+    <div class="table-wrap">
+      <table class="table-stack">
+        <caption class="visually-hidden">Últimas donaciones registradas</caption>
+        <thead>
+          <tr><th scope="col">Fecha</th><th scope="col">Donante</th><th scope="col" class="num">Importe</th></tr>
+        </thead>
+        <tbody>
+          {% for d in recent %}
+          <tr>
+            <td data-label="Fecha">{{ d.date|date_es }}</td>
+            <td data-label="Donante"><a href="{{ url_for('donations.created', donation_id=d.id) }}">{{ d.donor_name }}</a></td>
+            <td data-label="Importe" class="num">{{ d.amount_cents|eur }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="3" class="empty">Sin donaciones todavía.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p><a href="{{ url_for('donations.index') }}">Ver todo el histórico</a></p>
+  </section>
+
+  <section aria-labelledby="actividad">
+    <h2 id="actividad" class="section-title">Actividad {{ stats.year }}</h2>
+    <dl class="facts form">
+      <dt>Recaudado en {{ stats.year }}</dt><dd>{{ stats.year_total_cents|eur }} en {{ stats.year_count }} {{ "donación" if stats.year_count == 1 else "donaciones" }}</dd>
+      <dt>Certificados emitidos</dt><dd>{{ stats.certificate_count }} (pendientes: {{ stats.pending_certificates }})</dd>
+      <dt>Donantes recurrentes</dt><dd>{{ stats.recurrent_donors }} <span class="muted">(3 o más donaciones)</span></dd>
+      <dt>Régimen fiscal</dt><dd>{{ "Ley 49/2002 · entidad beneficiaria del mecenazgo" if not entity_issues else "Incompleto" }}</dd>
+    </dl>
+
+    <figure class="chart">
+      <figcaption id="chart-title"><strong>Recaudación por mes en {{ stats.year }}</strong></figcaption>
+      <svg viewBox="0 0 240 110" role="img" aria-labelledby="chart-title" aria-describedby="chart-data" preserveAspectRatio="none">
+        {% for m in months %}
+        <rect x="{{ loop.index0 * 20 + 3 }}" y="{{ 100 - m.pct }}" width="14" height="{{ m.pct if m.cents else 1 }}" class="{{ 'bar-peak' if m.pct == 100 else 'bar' }}"/>
+        {% endfor %}
+        <line x1="0" y1="100.5" x2="240" y2="100.5" class="axis"/>
+      </svg>
+      <ol class="chart-labels" aria-hidden="true">{% for m in months %}<li>{{ m.label }}</li>{% endfor %}</ol>
+      <details id="chart-data">
+        <summary>Ver los datos del gráfico</summary>
+        <table>
+          <caption class="visually-hidden">Recaudación por mes</caption>
+          <thead><tr><th scope="col">Mes</th><th scope="col" class="num">Importe</th></tr></thead>
+          <tbody>{% for m in months %}<tr><td>{{ m.label }}</td><td class="num">{{ m.cents|eur }}</td></tr>{% endfor %}</tbody>
+        </table>
+      </details>
+    </figure>
+  </section>
+</div>
+
+{% if purposes %}
+<section aria-labelledby="destinos">
+  <h2 id="destinos" class="section-title">Destino de las donaciones · {{ stats.year }}</h2>
+  <div class="table-wrap">
+    <table class="table-stack">
+      <caption class="visually-hidden">Importe recaudado por destino</caption>
+      <thead><tr><th scope="col">Destino</th><th scope="col" class="num">Donaciones</th><th scope="col" class="num">Importe</th><th scope="col"><span class="visually-hidden">Proporción</span></th></tr></thead>
+      <tbody>
+        {% for p in purposes %}
+        <tr>
+          <td data-label="Destino">{{ p.purpose }}</td>
+          <td data-label="Donaciones" class="num">{{ p.n }}</td>
+          <td data-label="Importe" class="num">{{ p.cents|eur }}</td>
+          <td data-label="Proporción" aria-hidden="true"><svg class="hbar" viewBox="0 0 100 10" preserveAspectRatio="none"><rect width="{{ p.pct }}" height="10"/></svg></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
 {% endblock %}

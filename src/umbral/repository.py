@@ -109,6 +109,53 @@ def donation_years():
     return [row["y"] for row in rows]
 
 
+# ---------- Panel (R5) ----------
+
+def dashboard_stats(year):
+    db = get_db()
+    totals = db.execute(
+        "SELECT COUNT(*) AS donations, COALESCE(SUM(amount_cents), 0) AS total, "
+        "COUNT(DISTINCT donor_id) AS active_donors FROM donations"
+    ).fetchone()
+    year_row = db.execute(
+        "SELECT COUNT(*) AS donations, COALESCE(SUM(amount_cents), 0) AS total "
+        "FROM donations WHERE substr(date, 1, 4) = ?", (str(year),)
+    ).fetchone()
+    donors = db.execute("SELECT COUNT(*) FROM donors").fetchone()[0]
+    certificates = db.execute("SELECT COUNT(*) FROM certificates").fetchone()[0]
+    recurrent = db.execute(
+        "SELECT COUNT(*) FROM (SELECT donor_id FROM donations GROUP BY donor_id HAVING COUNT(*) >= 3)"
+    ).fetchone()[0]
+    return {
+        "total_cents": totals["total"],
+        "donation_count": totals["donations"],
+        "average_cents": totals["total"] // totals["donations"] if totals["donations"] else 0,
+        "donor_count": donors,
+        "year": year,
+        "year_total_cents": year_row["total"],
+        "year_count": year_row["donations"],
+        "certificate_count": certificates,
+        "pending_certificates": totals["donations"] - certificates,
+        "recurrent_donors": recurrent,
+    }
+
+
+def totals_by_purpose(year):
+    return get_db().execute(
+        "SELECT purpose, COUNT(*) AS n, SUM(amount_cents) AS total FROM donations "
+        "WHERE substr(date, 1, 4) = ? GROUP BY purpose ORDER BY total DESC", (str(year),)
+    ).fetchall()
+
+
+def totals_by_month(year):
+    rows = get_db().execute(
+        "SELECT CAST(substr(date, 6, 2) AS INTEGER) AS m, SUM(amount_cents) AS total FROM donations "
+        "WHERE substr(date, 1, 4) = ? GROUP BY m", (str(year),)
+    ).fetchall()
+    by_month = {row["m"]: row["total"] for row in rows}
+    return [by_month.get(m, 0) for m in range(1, 13)]
+
+
 # ---------- Certificados (R4.2) ----------
 
 def get_certificate(donation_id):
