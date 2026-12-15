@@ -178,6 +178,50 @@ def issue_certificate(donation_id, donation_date, issued_on):
     return get_certificate(donation_id)
 
 
+# ---------- Certificados anuales (R8) ----------
+
+def donations_for_year(donor_id, year):
+    """Donaciones computables de un donante en un ejercicio, por fecha."""
+    return get_db().execute(
+        "SELECT * FROM donations WHERE donor_id = ? AND substr(date, 1, 4) = ? ORDER BY date, id",
+        (donor_id, str(year)),
+    ).fetchall()
+
+
+def get_annual_certificate(donor_id, year):
+    return get_db().execute(
+        "SELECT * FROM annual_certificates WHERE donor_id = ? AND year = ?", (donor_id, int(year))
+    ).fetchone()
+
+
+def list_annual_certificates(year=None):
+    sql = ("SELECT a.*, d.name AS donor_name FROM annual_certificates a "
+           "JOIN donors d ON d.id = a.donor_id")
+    params = ()
+    if year:
+        sql += " WHERE a.year = ?"
+        params = (int(year),)
+    return get_db().execute(sql + " ORDER BY a.year DESC, a.seq DESC", params).fetchall()
+
+
+def issue_annual_certificate(donor_id, year, total_cents, donation_count, issued_on):
+    """Número UMB-AN-AAAA-NNNN, correlativo por ejercicio. Idempotente: no renumera."""
+    existing = get_annual_certificate(donor_id, year)
+    if existing:
+        return existing
+    db = get_db()
+    year = int(year)
+    with db:
+        seq = db.execute("SELECT COALESCE(MAX(seq), 0) + 1 FROM annual_certificates WHERE year = ?",
+                         (year,)).fetchone()[0]
+        db.execute(
+            "INSERT INTO annual_certificates (donor_id, year, number, seq, total_cents, donation_count, issued_at) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (donor_id, year, f"UMB-AN-{year}-{seq:04d}", seq, total_cents, donation_count, issued_on.isoformat()),
+        )
+    return get_annual_certificate(donor_id, year)
+
+
 def update_donor(donor_id, data):
     db = get_db()
     assignments = ", ".join(f"{field} = ?" for field in DONOR_FIELDS)

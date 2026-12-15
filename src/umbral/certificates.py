@@ -83,34 +83,59 @@ def _address(row):
     return f"{row['address']}, {row['postal_code']} {row['city']} ({row['province']})"
 
 
-def build_certificate(entity, donor, donation, certificate):
-    """Devuelve todos los textos del certificado (R4.1) a partir de filas de la base de datos."""
-    amount = format_eur(donation["amount_cents"])
-    donor_kind = "persona física" if donor["kind"] == "fisica" else "persona jurídica"
+def _donor_identity(donor):
+    kind = "persona física" if donor["kind"] == "fisica" else "persona jurídica"
+    return f"{donor['name']} ({kind}), con NIF {donor['nif']} y domicilio fiscal en {_address(donor)}"
+
+
+def _common(entity, certificate, title):
+    """Partes idénticas en el certificado individual y en el anual."""
     return {
         "number": certificate["number"],
         "issued_on": long_date(certificate["issued_at"]),
-        "title": "Certificado de donativo",
+        "title": title,
         "subtitle": "Artículo 24 de la Ley 49/2002",
         "intro": (f"{entity['signer_name']}, {entity['signer_role']} de {entity['name']}, "
                   f"con NIF {entity['nif']} y domicilio en {_address(entity)},"),
-        "certifies": [
-            # b) Mención expresa del art. 16
-            (f"Que {entity['name']} es una entidad incluida entre las reguladas en el artículo 16 de la {LAW}, "
-             "y está acogida al régimen fiscal especial previsto en su título II, por lo que es entidad "
-             "beneficiaria del mecenazgo."),
-            # a) Identificación del donante + c) fecha e importe
-            (f"Que {donor['name']} ({donor_kind}), con NIF {donor['nif']} y domicilio fiscal en {_address(donor)}, "
-             f"ha realizado una donación en dinero por importe de {amount} ({amount_in_words(donation['amount_cents'])}) "
-             f"el día {long_date(donation['date'])}, {PAYMENT_PHRASES.get(donation['payment_method'], '')}".rstrip(", ") + "."),
-            # e) Destino
-            (f"Que la entidad destinará la donación a «{donation['purpose']}», en cumplimiento de su finalidad específica."),
-            # f) Irrevocabilidad
-            ("Que la donación tiene carácter irrevocable, sin perjuicio de lo establecido en las normas "
-             "imperativas civiles que regulan la revocación de donaciones."),
-        ],
         "closing": (f"Y para que conste a los efectos previstos en el artículo 24 de la Ley 49/2002, se expide el "
                     f"presente certificado en {entity['city']}, a {long_date(certificate['issued_at'])}."),
+        "signer_name": entity["signer_name"],
+        "signer_role": entity["signer_role"],
+        "entity_name": entity["name"],
+        "demo_notice": DEMO_NOTICE,
+    }
+
+
+def _art16(entity):
+    # Art. 24 b): mención expresa de que la entidad está incluida en el art. 16.
+    return (f"Que {entity['name']} es una entidad incluida entre las reguladas en el artículo 16 de la {LAW}, "
+            "y está acogida al régimen fiscal especial previsto en su título II, por lo que es entidad "
+            "beneficiaria del mecenazgo.")
+
+
+def _irrevocable(plural=False):
+    # Art. 24 f): carácter irrevocable, con la salvedad legal de las normas civiles imperativas.
+    subject = "Que las donaciones tienen" if plural else "Que la donación tiene"
+    return (f"{subject} carácter irrevocable, sin perjuicio de lo establecido en las normas "
+            "imperativas civiles que regulan la revocación de donaciones.")
+
+
+def build_certificate(entity, donor, donation, certificate):
+    """Devuelve todos los textos del certificado individual (R4.1) a partir de filas de la base de datos."""
+    amount = format_eur(donation["amount_cents"])
+    payment = PAYMENT_PHRASES.get(donation["payment_method"], "")
+    return {
+        **_common(entity, certificate, "Certificado de donativo"),
+        "certifies": [
+            _art16(entity),
+            # a) identificación del donante · c) fecha e importe
+            (f"Que {_donor_identity(donor)}, ha realizado una donación en dinero por importe de {amount} "
+             f"({amount_in_words(donation['amount_cents'])}) el día {long_date(donation['date'])}"
+             + (f", {payment}." if payment else ".")),
+            # e) destino
+            f"Que la entidad destinará la donación a «{donation['purpose']}», en cumplimiento de su finalidad específica.",
+            _irrevocable(),
+        ],
         "summary": [
             ("Entidad donataria", f"{entity['name']} · NIF {entity['nif']}"),
             ("Donante", f"{donor['name']} · NIF {donor['nif']}"),
@@ -119,9 +144,45 @@ def build_certificate(entity, donor, donation, certificate):
             ("Forma de pago", PAYMENT_METHODS.get(donation["payment_method"], donation["payment_method"])),
             ("Destino", donation["purpose"]),
         ],
+        "breakdown": [],
         "amount": amount,
-        "signer_name": entity["signer_name"],
-        "signer_role": entity["signer_role"],
-        "entity_name": entity["name"],
-        "demo_notice": DEMO_NOTICE,
+    }
+
+
+def build_annual_certificate(entity, donor, donations, certificate, year):
+    """Certificado anual (R8): todas las donaciones en dinero de un donante en un ejercicio.
+
+    Contiene lo mismo que el individual (art. 24), con el importe total y un desglose por donación
+    en el que figuran la fecha, el importe y el destino de cada una.
+    """
+    total = sum(d["amount_cents"] for d in donations)
+    count = len(donations)
+    purposes = sorted({d["purpose"] for d in donations})
+    destination = (f"«{purposes[0]}»" if len(purposes) == 1
+                   else "los destinos indicados para cada una en el desglose")
+    return {
+        **_common(entity, certificate, f"Certificado anual de donativos · ejercicio {year}"),
+        "certifies": [
+            _art16(entity),
+            (f"Que {_donor_identity(donor)}, ha realizado durante el ejercicio {year} "
+             f"{count} {'donación' if count == 1 else 'donaciones'} en dinero por un importe total de "
+             f"{format_eur(total)} ({amount_in_words(total)}), en las fechas e importes que se detallan a continuación."),
+            f"Que la entidad destinará las donaciones a {destination}, en cumplimiento de su finalidad específica.",
+            _irrevocable(plural=count > 1),
+        ],
+        "summary": [
+            ("Entidad donataria", f"{entity['name']} · NIF {entity['nif']}"),
+            ("Donante", f"{donor['name']} · NIF {donor['nif']}"),
+            ("Ejercicio", str(year)),
+            ("Número de donaciones", str(count)),
+            ("Importe total", format_eur(total)),
+        ],
+        "breakdown": [
+            {"date": long_date(d["date"]), "amount": format_eur(d["amount_cents"]),
+             "payment": PAYMENT_METHODS.get(d["payment_method"], d["payment_method"]), "purpose": d["purpose"]}
+            for d in donations
+        ],
+        "amount": format_eur(total),
+        "total_cents": total,
+        "count": count,
     }

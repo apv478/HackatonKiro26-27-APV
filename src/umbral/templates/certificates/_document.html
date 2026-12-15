@@ -1,0 +1,53 @@
+{# Documento del certificado (individual o anual). Recibe `doc` de certificates.build_*_certificate. #}
+<article class="certificate" aria-labelledby="cert-title">
+  <header class="cert-head">
+    <img src="{{ url_for('static', filename='brand/umbral-horizontal.svg') }}" alt="{{ doc.entity_name }}" width="300" height="72">
+    <div class="cert-meta">
+      <p><strong>N.º {{ doc.number }}</strong><br>Emitido el {{ doc.issued_on }}</p>
+    </div>
+  </header>
+
+  <h2 id="cert-title" class="cert-title">{{ doc.title }}<br><small>{{ doc.subtitle }}</small></h2>
+
+  <p>{{ doc.intro }}</p>
+  <p><strong>CERTIFICA:</strong></p>
+  <ol>
+    {% for text in doc.certifies %}<li>{{ text }}</li>{% endfor %}
+  </ol>
+
+  {% if doc.breakdown %}
+  <table class="cert-table">
+    <caption>Desglose de donaciones</caption>
+    <thead>
+      <tr><th scope="col">Fecha</th><th scope="col" class="num">Importe</th><th scope="col">Forma de pago</th><th scope="col">Destino</th></tr>
+    </thead>
+    <tbody>
+      {% for row in doc.breakdown %}
+      <tr><td>{{ row.date }}</td><td class="num">{{ row.amount }}</td><td>{{ row.payment }}</td><td>{{ row.purpose }}</td></tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr><th scope="row">Total</th><td class="num"><strong>{{ doc.amount }}</strong></td><td colspan="2"></td></tr>
+    </tfoot>
+  </table>
+  {% endif %}
+
+  <table class="cert-table">
+    <caption class="visually-hidden">Resumen</caption>
+    <tbody>
+      {% for label, value in doc.summary %}
+      <tr><th scope="row">{{ label }}</th><td>{{ value }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <p>{{ doc.closing }}</p>
+
+  <div class="cert-sign">
+    <div class="line" aria-hidden="true"></div>
+    <span>{{ doc.signer_name }}</span>
+    <span>{{ doc.signer_role }} · {{ doc.entity_name }}</span>
+  </div>
+
+  <p class="cert-demo"><strong>Aviso:</strong> {{ doc.demo_notice }}</p>
+</article>

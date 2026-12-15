@@ -56,6 +56,21 @@ CREATE TABLE IF NOT EXISTS certificates (
     issued_at TEXT NOT NULL,
     UNIQUE (year, seq)
 );
+
+-- Certificado anual (R8): uno por donante y ejercicio, con numeración propia.
+-- total_cents y donation_count guardan lo certificado al emitir para detectar cambios posteriores.
+CREATE TABLE IF NOT EXISTS annual_certificates (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    donor_id INTEGER NOT NULL REFERENCES donors(id),
+    year INTEGER NOT NULL,
+    number TEXT NOT NULL UNIQUE,
+    seq INTEGER NOT NULL,
+    total_cents INTEGER NOT NULL CHECK (total_cents > 0),
+    donation_count INTEGER NOT NULL CHECK (donation_count > 0),
+    issued_at TEXT NOT NULL,
+    UNIQUE (donor_id, year),
+    UNIQUE (year, seq)
+);
 """
 
 DEFAULT_ENTITY = {

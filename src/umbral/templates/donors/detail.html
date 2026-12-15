@@ -26,6 +26,17 @@
   </dl>
 </section>
 
+{% if years %}
+<section aria-labelledby="anuales">
+  <h2 id="anuales" class="section-title">Certificados anuales</h2>
+  <ul class="actions">
+    {% for y in years %}
+    <li><a class="btn btn-ghost" href="{{ url_for('annual.show', donor_id=donor.id, year=y) }}">{{ icon("doc") }} Ejercicio {{ y }}</a></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
 <section aria-labelledby="historico">
   <h2 id="historico" class="section-title">Histórico de donaciones</h2>
   <div class="table-wrap">

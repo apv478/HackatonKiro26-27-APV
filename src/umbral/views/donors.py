@@ -58,7 +58,8 @@ def detail(donor_id):
     donor = repository.get_donor(donor_id) or abort(404)
     donations = repository.list_donations(donor_id=donor_id)
     return render_template("donors/detail.html", donor=donor, donations=donations, kinds=DONOR_KINDS,
-                           total_cents=sum(d["amount_cents"] for d in donations))
+                           total_cents=sum(d["amount_cents"] for d in donations),
+                           years=sorted({d["date"][:4] for d in donations}, reverse=True))
 
 
 def _render_form(values, errors, *, is_new, donor=None):
