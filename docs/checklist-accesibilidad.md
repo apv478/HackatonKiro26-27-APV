@@ -1,6 +1,6 @@
 # Checklist de accesibilidad y responsive
 
-Regla de proyecto: [.kiro/steering/accesibilidad.md](../.kiro/steering/accesibilidad.md). Comprobado el 15/12/2026.
+Regla de proyecto: [.kiro/steering/accesibilidad.md](../.kiro/steering/accesibilidad.md). Comprobado el 15/12/2026, también en las pantallas de certificados anuales, donaciones periódicas, simulador y modelo 182 (contraste, un solo `h1` y sin scroll horizontal a 320 px).
 
 | # | Criterio (WCAG 2.1) | Cómo se cumple | Verificación |
 |---|---|---|---|

@@ -43,7 +43,7 @@ Estado: `[x]` hecho y probado · `[ ]` pendiente. Cada tarea indica la rama y lo
 ## Fase 6 · Calidad (`feature/quality`)
 
 - [x] 6.1 Revisión de contraste (script) y responsive a 320 px en todas las pantallas. _(R6)_
-- [x] 6.2 Tests de integración: 74 en verde.
+- [x] 6.2 Tests de integración: 74 en verde al cerrar la fase 6 (131 tras las ampliaciones).
 - [x] 6.3 README, checklists, arquitectura y pitch.
 - [ ] 6.4 Prueba con lector de pantalla (NVDA).
 
@@ -54,3 +54,10 @@ Estado: `[x]` hecho y probado · `[ ]` pendiente. Cada tarea indica la rama y lo
 - [x] D1 Simulador orientativo IRPF / Sociedades con recurrencia y límites (`feature/irpf-simulator`). _(R10)_
 - [x] D2 Exportación auxiliar del modelo 182 con validación (`feature/model-182-export`). _(R11)_
 - [ ] D3 Fichero oficial del modelo 182 (registros de tipo 1 y 2 de longitud fija, validado con la AEAT).
+
+## Fase 7 · Mantenimiento y ampliaciones
+
+- [x] 7.1 Limpieza de código: duplicados, código muerto, lógica fuera de plantillas (`maintenance/code-cleanup`).
+- [x] 7.2 Revisión de Markdown y coherencia documentación–código (`docs/markdown-review`).
+- [x] 7.3 Guía del código `docs/GUIA_CODIGO.md` (`docs/code-guide`).
+- [x] 7.4 Integración: contraste y 320 px en pantallas nuevas, README, arquitectura, guía y specs actualizados (`maintenance/integration-quality`).

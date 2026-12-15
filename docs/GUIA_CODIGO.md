@@ -45,7 +45,10 @@ HackatonKiro26-27-APV/
 │   ├── db.py                 Conexión SQLite y esquema de tablas
 │   ├── repository.py         Todas las consultas SQL
 │   ├── validators.py         Validación de NIF, importes, fechas y formularios
-│   ├── certificates.py       Textos del certificado (art. 24)
+│   ├── certificates.py       Textos de los certificados individual y anual (art. 24)
+│   ├── recurring.py          Reglas de las donaciones periódicas (fechas de cuota, estados)
+│   ├── tax_rules.py          Reglas fiscales de la Ley 49/2002 (simulador y modelo 182)
+│   ├── model182.py           Exportación auxiliar del modelo 182
 │   ├── money.py              Formato de importes (céntimos → «1.234,56 €»)
 │   ├── dates.py              Formato de fechas («15 de diciembre de 2026»)
 │   ├── security.py           Protección CSRF y cabeceras de seguridad
@@ -66,7 +69,10 @@ HackatonKiro26-27-APV/
 | `db.py` | Abre y cierra la conexión, crea las tablas y la ficha por defecto de la entidad | Consultas de negocio |
 | `repository.py` | Lee y escribe datos con SQL parametrizado | Validar ni generar HTML |
 | `validators.py` | Convierte texto del formulario en datos limpios o mensajes de error | Acceder a la base de datos |
-| `certificates.py` | Redacta los textos del certificado y comprueba si la entidad puede emitirlo | HTML ni SQL |
+| `certificates.py` | Redacta los textos de los certificados y comprueba si la entidad puede emitirlos | HTML ni SQL |
+| `recurring.py` | Calcula las fechas de cuota, las cuotas pendientes y los cambios de estado de una recurrencia | Cobrar ni guardar |
+| `tax_rules.py` | Porcentajes, tramos, límites y recurrencia fiscal; `simulate` | Leer formularios |
+| `model182.py` | Campos y validación del registro de declarado del modelo 182; filas del CSV | Acceder a la base de datos |
 | `security.py` | Comprueba el token CSRF y añade cabeceras HTTP | — |
 | `views/*.py` | Une todo lo anterior para cada URL | SQL directo |
 | `templates/` | Presentación | Cálculos (salvo formato) |
@@ -82,6 +88,7 @@ HackatonKiro26-27-APV/
 | Añadir una columna a una tabla | `db.py` (`SCHEMA`), `repository.py`, `validators.py`, la vista y la plantilla |
 | Añadir una página nueva | Una función en `views/`, una plantilla y, si va en el menú, `NAV_ITEMS` en `__init__.py` |
 | Cambiar los datos de la demo | `data/datos_sinteticos.json` |
+| Cambiar un porcentaje o límite fiscal | **Solo** `tax_rules.py` (+ `tests/test_tax_rules.py`) |
 
 ---
 
@@ -108,7 +115,7 @@ flowchart TD
    - llama a `db.init_app(app)`, que crea las tablas si no existen y registra `close_db` para cerrar la conexión al final de cada petición;
    - llama a `security.init_app(app)`, que engancha `_check_csrf` antes de cada petición y `_security_headers` después;
    - registra los filtros de plantilla con `_register_filters`;
-   - registra los **blueprints**: `pages`, `dashboard`, `entity`, `donors`, `donations` y `certificates`.
+   - registra los **blueprints**: `pages`, `dashboard`, `entity`, `donors`, `donations`, `certificates`, `annual`, `recurring` y `fiscal`.
 3. Cada blueprint asocia URLs a funciones. Por ejemplo, en `views/donors.py`, `@bp.route("/nuevo", methods=["GET", "POST"])` asocia `/donantes/nuevo` a la función `create`.
 
 ### Rutas existentes
@@ -126,6 +133,17 @@ flowchart TD
 | `GET /donaciones/<id>` | `donations.created` |
 | `GET /donaciones/<id>/certificado` | `certificates.show` |
 | `POST /donaciones/<id>/certificado` | `certificates.issue` |
+| `GET /certificados-anuales` | `annual.index` |
+| `GET /certificados-anuales/<donante>/<año>` | `annual.show` |
+| `POST /certificados-anuales/<donante>/<año>` | `annual.issue` |
+| `GET /donaciones-periodicas` | `recurring.index` |
+| `GET/POST /donaciones-periodicas/nueva` | `recurring.create` |
+| `GET /donaciones-periodicas/<id>` | `recurring.detail` |
+| `POST /donaciones-periodicas/<id>/estado` | `recurring.change_status` |
+| `POST /donaciones-periodicas/<id>/cuotas` | `recurring.confirm_occurrence` |
+| `GET/POST /fiscal/simulador` | `fiscal.simulator` |
+| `GET /fiscal/modelo-182` | `fiscal.model_182` |
+| `POST /fiscal/modelo-182` | `fiscal.model_182_download` |
 | `GET /aviso-legal`, `/privacidad`, `/accesibilidad` | `pages.legal`, `pages.privacy`, `pages.accessibility` |
 
 ### Plantillas Jinja2
@@ -275,11 +293,36 @@ erDiagram
         INTEGER seq
         TEXT issued_at
     }
+    annual_certificates {
+        INTEGER id PK
+        INTEGER donor_id FK
+        INTEGER year
+        TEXT number UK "UMB-AN-AAAA-NNNN"
+        INTEGER seq
+        INTEGER total_cents
+        INTEGER donation_count
+        TEXT issued_at
+    }
+    recurring_donations {
+        INTEGER id PK
+        INTEGER donor_id FK
+        INTEGER amount_cents
+        TEXT frequency
+        TEXT start_date
+        TEXT end_date "opcional"
+        TEXT payment_method
+        TEXT purpose
+        TEXT status "activa | pausada | cancelada"
+    }
     donors ||--o{ donations : "realiza"
     donations ||--o| certificates : "tiene"
+    donors ||--o{ annual_certificates : "recibe"
+    donors ||--o{ recurring_donations : "programa"
+    recurring_donations ||--o{ donations : "genera al confirmar"
 ```
 
 - **Claves primarias:** `id` en todas. `entity` solo admite `id = 1` (`CHECK (id = 1)`).
+- **Columnas añadidas a `donations`:** `recurring_id` y `occurrence_date` (cuota de una recurrencia). Como `CREATE TABLE IF NOT EXISTS` no modifica tablas existentes, `init_db()` las añade con `ALTER TABLE` a partir de `MIGRATIONS`, y crea el índice único `idx_donations_occurrence` (`POST_MIGRATION`).
 - **Claves foráneas:** `donations.donor_id → donors.id` (`ON DELETE RESTRICT`: no se puede borrar un donante con donaciones) y `certificates.donation_id → donations.id`. `get_db()` activa `PRAGMA foreign_keys = ON` en cada conexión, porque SQLite no las comprueba por defecto.
 - **Unicidad:** `donors.nif`, `certificates.donation_id`, `certificates.number` y la pareja `(year, seq)`.
 - **Importes:** en **céntimos enteros** (`amount_cents`). 1.250,75 € se guarda como `125075`. Nunca se usa `float`: `parse_amount` convierte con `Decimal` y `format_eur` vuelve a texto.
@@ -434,7 +477,7 @@ Reglas: un solo `h1`, nada de `style="..."` (la CSP lo bloquea), texto sobre roj
 .\.venv\Scripts\python -m pytest -q
 ```
 
-Resultado esperado: una línea de puntos y `74 passed`. Una `F` es un test que falla; pytest muestra debajo el archivo, la línea y los valores comparados. Para ver solo un archivo: `python -m pytest tests/test_certificates.py -q`. Para ver un test concreto con detalle: `python -m pytest -k numbering -vv`.
+Resultado esperado: una línea de puntos y `131 passed`. Una `F` es un test que falla; pytest muestra debajo el archivo, la línea y los valores comparados. Para ver solo un archivo: `python -m pytest tests/test_certificates.py -q`. Para ver un test concreto con detalle: `python -m pytest -k numbering -vv`.
 
 ### Cómo están montados
 
@@ -457,6 +500,10 @@ Resultado esperado: una línea de puntos y `74 passed`. Una `F` es un test que f
 | `test_donations.py` | Formato de euros, registro en céntimos, histórico y filtros, errores, donante inexistente |
 | `test_certificates.py` | Números en letra, contenido del art. 24, numeración estable, bloqueo por entidad, 404 |
 | `test_dashboard.py` | Panel vacío, datos sintéticos válidos y reproducibles, cifras desde la base de datos |
+| `test_annual.py` | Certificado anual: varias donaciones, otro ejercicio, sin donaciones, totales, numeración, reimpresión, aviso de cambios |
+| `test_recurring.py` | Fechas de cuota (fin de mes), periodicidades, estados, confirmación sin duplicados, cancelación, migración |
+| `test_tax_rules.py` | Tramos del IRPF, recurrencia, límites del 10 % y 15 %, Sociedades, ejercicios no soportados, redondeo, simulador web |
+| `test_model182.py` | Campos del registro, normalización de nombres, errores que bloquean, CSV auxiliar, ejercicio vacío, privacidad |
 
 ### Crear un test nuevo
 
@@ -552,5 +599,60 @@ Antes de cada commit: `python -m pytest -q`. Antes de integrar en `main`, ademá
 | 14 | `src/umbral/views/dashboard.py` + `templates/dashboard.html` | Agregados SQL y gráfico accesible |
 | 15 | `src/umbral/seed.py` + `data/datos_sinteticos.json` | Cómo se reutilizan los validadores para cargar datos |
 | 16 | `static/css/umbral.css` | El sistema visual, el responsive y la impresión |
+| 17 | `src/umbral/recurring.py` + `views/recurring.py` | Lógica pura separada de la vista; estados |
+| 18 | `src/umbral/tax_rules.py` + `views/fiscal.py` | Reglas fiscales centralizadas y cómo se prueban |
+| 19 | `src/umbral/model182.py` + `docs/modelo-182.md` | Formatos oficiales y validación antes de exportar |
 
 Consejo: en cada paso, ejecuta los tests del archivo relacionado, cambia algo pequeño a propósito para ver qué test falla y deshaz el cambio.
+
+---
+
+## 12. Funcionalidades ampliadas
+
+### Certificado anual (`views/annual.py`)
+
+1. `annual.index` muestra los desplegables (`repository.donor_options`, `donation_years`) y los certificados emitidos (`list_annual_certificates`). Al elegir, redirige a `annual.show`.
+2. `annual.show(donor_id, year)` obtiene `repository.donations_for_year`. Si no hay donaciones, lo explica; si no hay certificado, ofrece emitirlo.
+3. `annual.issue` (POST) llama a `repository.issue_annual_certificate`, que asigna `UMB-AN-AAAA-NNNN` dentro de una transacción y guarda `total_cents` y `donation_count`.
+4. `certificates.build_annual_certificate` reutiliza las piezas del individual (`_common`, `_art16`, `_irrevocable`, `_donor_identity`) y añade el desglose `breakdown`.
+5. Las dos vistas pintan el documento con el mismo parcial: `templates/certificates/_document.html`.
+6. Si después de emitirlo cambian las donaciones del año, `annual.show` compara con lo guardado y muestra un aviso.
+
+### Donaciones periódicas (`recurring.py` + `views/recurring.py`)
+
+```mermaid
+stateDiagram-v2
+    [*] --> activa: recurring.create
+    activa --> pausada: pausar
+    pausada --> activa: reactivar
+    activa --> cancelada: cancelar
+    pausada --> cancelada: cancelar
+    cancelada --> [*]
+```
+
+```mermaid
+flowchart LR
+    P[recurring_donations<br>plan programado] -->|pending_occurrences<br>fechas vencidas sin donación| Q[Cuotas pendientes<br>de confirmar]
+    Q -->|POST /cuotas<br>confirm_occurrence| R[repository.register_occurrence]
+    R -->|INSERT con recurring_id<br>y occurrence_date| D[(donations)]
+    R -.->|IntegrityError: ya registrada| X[Aviso, sin duplicar]
+```
+
+- `add_months` mantiene el día del mes y, si no existe, usa el último (31 de enero → 28 o 29 de febrero).
+- `pending_occurrences` solo devuelve cuotas de recurrencias **activas** y omite las ya registradas.
+- `transition` decide los cambios de estado permitidos; `cancelada` es definitivo.
+- La confirmación pide la fecha de recepción (no futura). Programar una recurrencia no crea ninguna donación.
+
+### Simulador fiscal (`tax_rules.py` + `views/fiscal.py`)
+
+- `simulate(regime, year, donation_cents, recurrent, limit_base_cents)` devuelve un `Simulation` con la base aplicable, las líneas por tramo (concepto, base, porcentaje, deducción), la deducción total, el coste efectivo y las notas legales.
+- Todas las cifras legales son constantes al principio de `tax_rules.py`, con su artículo. Ejercicios fuera de `SUPPORTED_YEARS` lanzan `UnsupportedYear`.
+- `percent_of` redondea al céntimo con `ROUND_HALF_UP`.
+- `is_recurrent(totales_por_año, año)` implementa la condición de los arts. 19 y 20; la vista la usa para precargar desde un donante (`_prefill_from_donor`).
+
+### Modelo 182 (`model182.py` + `views/fiscal.py`)
+
+1. `fiscal.model_182` reúne los donantes del ejercicio (`repository.donors_with_donations_in_year`) y construye un `Record` por donante con `model182.build_record`.
+2. Cada `Record` trae `errors` (bloquean la descarga) y `warnings` (revisión). `validate_declarant` revisa la entidad.
+3. `fiscal.model_182_download` (POST con CSRF) solo genera el CSV si no hay errores, con `model182.csv_rows`, la primera línea `AUXILIARY_NOTICE` y `Cache-Control: no-store`.
+4. Las posiciones oficiales de cada campo están documentadas en el docstring de `model182.py` y en `docs/modelo-182.md`.
