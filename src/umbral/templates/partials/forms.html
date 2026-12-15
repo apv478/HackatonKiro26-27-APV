@@ -1,0 +1,45 @@
+{# Componentes de formulario accesibles (steering/accesibilidad.md, puntos 6 y 7). #}
+
+{% macro error_summary(errors, labels) -%}
+{% if errors %}
+<div class="error-summary" role="alert" tabindex="-1" aria-labelledby="error-summary-title">
+  <h2 id="error-summary-title">Revisa {{ errors|length }} {{ "campo" if errors|length == 1 else "campos" }}</h2>
+  <ul>
+    {% for name, message in errors.items() %}
+    <li><a href="#f-{{ name }}">{{ labels.get(name, name) }}: {{ message }}</a></li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+{%- endmacro %}
+
+{% macro field(name, label, value="", errors={}, type="text", required=true, hint="", wide=false, attrs="") -%}
+<div class="field{{ ' field-wide' if wide }}">
+  <label for="f-{{ name }}">{{ label }}{% if required %} <span class="req">(obligatorio)</span>{% endif %}</label>
+  {% if hint %}<p class="hint" id="h-{{ name }}">{{ hint }}</p>{% endif %}
+  {% if errors.get(name) %}<p class="field-error" id="e-{{ name }}">{{ errors[name] }}</p>{% endif %}
+  <input type="{{ type }}" id="f-{{ name }}" name="{{ name }}" value="{{ value if value is not none else '' }}"
+    {%- if required %} required aria-required="true"{% endif %}
+    {%- if errors.get(name) %} aria-invalid="true"{% endif %}
+    {%- if hint or errors.get(name) %} aria-describedby="{{ ('h-' ~ name) if hint }}{{ ' ' if hint and errors.get(name) }}{{ ('e-' ~ name) if errors.get(name) }}"{% endif %}
+    {{ attrs|safe }}>
+</div>
+{%- endmacro %}
+
+{% macro select(name, label, options, selected="", errors={}, required=true, placeholder="Elige una opción", wide=false) -%}
+<div class="field{{ ' field-wide' if wide }}">
+  <label for="f-{{ name }}">{{ label }}{% if required %} <span class="req">(obligatorio)</span>{% endif %}</label>
+  {% if errors.get(name) %}<p class="field-error" id="e-{{ name }}">{{ errors[name] }}</p>{% endif %}
+  <select id="f-{{ name }}" name="{{ name }}"{% if required %} required aria-required="true"{% endif %}
+    {%- if errors.get(name) %} aria-invalid="true" aria-describedby="e-{{ name }}"{% endif %}>
+    <option value="">{{ placeholder }}</option>
+    {% for value, text in options %}
+    <option value="{{ value }}"{% if value|string == selected|string %} selected{% endif %}>{{ text }}</option>
+    {% endfor %}
+  </select>
+</div>
+{%- endmacro %}
+
+{% macro csrf() -%}
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{%- endmacro %}

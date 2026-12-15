@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "partials/forms.html" import field, error_summary, csrf %}
+{% block title %}{{ "Nuevo donante" if is_new else "Editar donante" }}{% endblock %}
+{% block content %}
+<section class="page-head" aria-labelledby="titulo">
+  <p class="kicker">Donantes</p>
+  <h1 id="titulo">{% if is_new %}Nuevo <span class="accent">donante</span>{% else %}Editar <span class="accent">donante</span>{% endif %}</h1>
+  <p class="lede">Solo pedimos los datos que exige el certificado fiscal.</p>
+</section>
+
+{{ error_summary(errors, labels) }}
+
+<form class="form" method="post" novalidate
+      action="{{ url_for('donors.create') if is_new else url_for('donors.edit', donor_id=donor.id) }}">
+  {{ csrf() }}
+  <fieldset id="f-kind"{% if errors.kind %} aria-describedby="e-kind"{% endif %}>
+    <legend>{{ labels.kind }} <span class="req">(obligatorio)</span></legend>
+    {% if errors.kind %}<p class="field-error" id="e-kind">{{ errors.kind }}</p>{% endif %}
+    {% for value, text in kinds.items() %}
+    <div class="choice">
+      <input type="radio" id="f-kind-{{ value }}" name="kind" value="{{ value }}"{% if values.get("kind") == value %} checked{% endif %}>
+      <label for="f-kind-{{ value }}">{{ text }}{% if value == "fisica" %} (DNI o NIE){% else %} (empresa o entidad, NIF con letra inicial){% endif %}</label>
+    </div>
+    {% endfor %}
+  </fieldset>
+
+  <div class="form-grid">
+    {{ field("name", labels.name, values.get("name"), errors, wide=true, attrs='autocomplete="off"') }}
+    {{ field("nif", labels.nif, values.get("nif"), errors, hint="Sin espacios ni guiones. En esta demo usa solo NIF ficticios.", attrs='autocomplete="off" maxlength="12"') }}
+    {{ field("address", labels.address, values.get("address"), errors, wide=true, hint="Domicilio fiscal: calle, número, piso.") }}
+    {{ field("postal_code", labels.postal_code, values.get("postal_code"), errors, attrs='inputmode="numeric" maxlength="5"') }}
+    {{ field("city", labels.city, values.get("city"), errors) }}
+    {{ field("province", labels.province, values.get("province"), errors) }}
+  </div>
+
+  {% if is_new %}
+  <div class="privacy-note">
+    <p><strong>Información básica sobre protección de datos.</strong></p>
+    <p><strong>Responsable:</strong> Fundación Umbral (entidad ficticia). <strong>Finalidad:</strong> gestionar las donaciones y emitir el certificado fiscal. <strong>Base jurídica:</strong> obligación legal (Ley 49/2002) y consentimiento. <strong>Destinatarios:</strong> la Agencia Tributaria, cuando lo exija la ley. <strong>Derechos:</strong> acceso, rectificación, supresión y otros, como se explica en la <a href="{{ url_for('pages.privacy') }}">política de privacidad</a>.</p>
+  </div>
+  <div class="choice">
+    <input type="checkbox" id="f-consent" name="consent" value="1"
+      {%- if errors.consent %} aria-invalid="true" aria-describedby="e-consent"{% endif %}>
+    <label for="f-consent">La persona o entidad donante ha recibido esta información y consiente el tratamiento de sus datos. <span class="req">(obligatorio)</span></label>
+  </div>
+  {% if errors.consent %}<p class="field-error" id="e-consent">{{ errors.consent }}</p>{% endif %}
+  {% endif %}
+
+  <div class="actions">
+    <button class="btn btn-primary" type="submit">{{ "Dar de alta" if is_new else "Guardar cambios" }}</button>
+    <a class="btn btn-ghost" href="{{ url_for('donors.index') if is_new else url_for('donors.detail', donor_id=donor.id) }}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

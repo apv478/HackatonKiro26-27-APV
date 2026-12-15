@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}{{ donor.name }}{% endblock %}
+{% block content %}
+<section class="page-head" aria-labelledby="titulo">
+  <p class="kicker">{{ kinds[donor.kind] }}</p>
+  <h1 id="titulo">{{ donor.name }}</h1>
+  <div class="actions">
+    {% if 'donations.create' in nav_endpoints %}
+    <a class="btn btn-primary" href="{{ url_for('donations.create', donante=donor.id) }}">{{ icon("plus") }} Registrar donación</a>
+    {% endif %}
+    <a class="btn btn-ghost" href="{{ url_for('donors.edit', donor_id=donor.id) }}">{{ icon("edit") }} Editar datos</a>
+  </div>
+</section>
+
+<section class="split" aria-label="Datos y resumen">
+  <div class="form">
+    <h2 class="section-title">Datos fiscales</h2>
+    <dl class="facts">
+      <dt>NIF</dt><dd class="mono">{{ donor.nif }}</dd>
+      <dt>Domicilio fiscal</dt><dd>{{ donor.address }}<br>{{ donor.postal_code }} {{ donor.city }} ({{ donor.province }})</dd>
+      <dt>Alta</dt><dd>{{ donor.created_at[:10]|date_es }}</dd>
+    </dl>
+  </div>
+  <dl class="stats">
+    <div class="stat stat-red"><dt>Total donado</dt><dd>{{ donations|sum(attribute="amount_cents")|eur }}</dd></div>
+    <div class="stat"><dt>Donaciones</dt><dd>{{ donations|length }}</dd></div>
+  </dl>
+</section>
+
+<section aria-labelledby="historico">
+  <h2 id="historico" class="section-title">Histórico de donaciones</h2>
+  <div class="table-wrap">
+    <table class="table-stack">
+      <caption class="visually-hidden">Donaciones de {{ donor.name }}</caption>
+      <thead>
+        <tr>
+          <th scope="col">Fecha</th>
+          <th scope="col">Destino</th>
+          <th scope="col">Forma de pago</th>
+          <th scope="col" class="num">Importe</th>
+          <th scope="col">Certificado</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in donations %}
+        <tr>
+          <td data-label="Fecha">{{ d.date|date_es }}</td>
+          <td data-label="Destino">{{ d.purpose }}</td>
+          <td data-label="Forma de pago">{{ d.payment_method|payment_label }}</td>
+          <td data-label="Importe" class="num">{{ d.amount_cents|eur }}</td>
+          <td data-label="Certificado">
+            {% if 'certificates.show' in nav_endpoints %}
+            <a href="{{ url_for('certificates.show', donation_id=d.id) }}">Ver certificado<span class="visually-hidden"> de la donación del {{ d.date|date_es }}</span></a>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="empty">Todavía no hay donaciones de este donante.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
