@@ -83,6 +83,17 @@ Formato EARS. Cada requisito tiene un identificador que se cita en `design.md`, 
 6. R9.6 Una recurrencia SHALL poder pausarse, reactivarse y cancelarse; la cancelación es definitiva y conserva las donaciones ya recibidas. Las recurrencias pausadas o canceladas no generan cuotas pendientes.
 7. R9.7 El sistema SHALL mostrar las recurrencias existentes y, para cada una, el historial de donaciones recibidas.
 
+## R10 · Simulador orientativo de deducciones
+
+**Historia:** Como persona donante (o la fundación, al informarla), quiero saber cuánto me puedo deducir y cuánto me cuesta realmente donar.
+
+1. R10.1 El simulador SHALL pedir el tipo de donante (IRPF o Impuesto sobre Sociedades), el ejercicio, el importe, si cumple la condición de recurrencia y, opcionalmente, la base liquidable o imponible para aplicar el límite.
+2. R10.2 Las reglas SHALL estar centralizadas en `tax_rules.py` y basarse en los arts. 19 y 20 de la Ley 49/2002 en la redacción del Real Decreto-ley 6/2023 (desde el 1 de enero de 2024): IRPF 80 % hasta 250 € y 40 % (45 % recurrente) del resto, con el límite del 10 % de la base liquidable; Sociedades 40 % (50 % recurrente), con el límite del 15 % de la base imponible.
+3. R10.3 IF el ejercicio es anterior a 2024 o no está verificado THEN el simulador SHALL rechazarlo en lugar de aplicar porcentajes no comprobados.
+4. R10.4 El resultado SHALL mostrar la donación, la base aplicable, el porcentaje y la deducción de cada tramo, la deducción total, el coste efectivo y las notas legales.
+5. R10.5 El simulador SHALL identificarse como orientativo y no sustituir el asesoramiento fiscal; no modela deducciones autonómicas ni actividades prioritarias.
+6. R10.6 El simulador SHALL poder precargar el importe y la condición de recurrencia a partir del histórico de un donante.
+
 ## Fuera de alcance
 
 - Usuarios y contraseñas.

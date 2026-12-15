@@ -14,6 +14,7 @@ NAV_ITEMS = [
     ("donations.index", "Donaciones", "donations"),
     ("recurring.index", "Periódicas", "recurring"),
     ("annual.index", "Certificados", "annual"),
+    ("fiscal.simulator", "Fiscal", "fiscal"),
     ("entity.edit", "Entidad", "entity"),
 ]
 
@@ -38,9 +39,9 @@ def create_app(test_config=None):
     security.init_app(app)
     _register_filters(app)
 
-    from .views import annual, certificates, dashboard, donations, donors, entity, pages, recurring
+    from .views import annual, certificates, dashboard, donations, donors, entity, fiscal, pages, recurring
 
-    for module in (pages, dashboard, entity, donors, donations, certificates, annual, recurring):
+    for module in (pages, dashboard, entity, donors, donations, certificates, annual, recurring, fiscal):
         app.register_blueprint(module.bp)
 
     @app.context_processor

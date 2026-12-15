@@ -180,6 +180,15 @@ def issue_certificate(donation_id, donation_date, issued_on):
     return get_certificate(donation_id)
 
 
+def donor_totals_by_year(donor_id):
+    """{ejercicio: céntimos} donados a la entidad por un donante (para la condición de recurrencia)."""
+    rows = get_db().execute(
+        "SELECT CAST(substr(date, 1, 4) AS INTEGER) AS y, SUM(amount_cents) AS total "
+        "FROM donations WHERE donor_id = ? GROUP BY y", (donor_id,)
+    ).fetchall()
+    return {row["y"]: row["total"] for row in rows}
+
+
 # ---------- Certificados anuales (R8) ----------
 
 def donations_for_year(donor_id, year):
