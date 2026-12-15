@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% from "partials/forms.html" import csrf %}
+{% block title %}{{ "Certificado " ~ certificate.number if certificate else "Emitir certificado" }}{% endblock %}
+{% block content %}
+
+{% if reasons %}
+<section class="page-head" aria-labelledby="titulo">
+  <p class="kicker">Certificado fiscal</p>
+  <h1 id="titulo">No se puede <span class="accent">emitir</span></h1>
+</section>
+<div class="cert-blocked" role="alert">
+  <h2>Falta completar la ficha de la entidad</h2>
+  <ul>{% for r in reasons %}<li>{{ r }}</li>{% endfor %}</ul>
+  <p><a class="btn btn-primary" href="{{ url_for('entity.edit') }}">Ir a la ficha de la entidad</a></p>
+</div>
+
+{% elif not certificate %}
+<section class="page-head" aria-labelledby="titulo">
+  <p class="kicker">Certificado fiscal</p>
+  <h1 id="titulo">Emitir <span class="accent">certificado</span></h1>
+  <p class="lede">Donación de {{ donation.donor_name }} del {{ donation.date|date_es }} por {{ donation.amount_cents|eur }}.</p>
+</section>
+<form class="form" method="post" action="{{ url_for('certificates.issue', donation_id=donation.id) }}">
+  {{ csrf() }}
+  <p>Al emitirlo se le asigna un número correlativo del ejercicio {{ donation.date[:4] }} que se conserva en las reimpresiones.</p>
+  <div class="actions">
+    <button class="btn btn-primary" type="submit">{{ icon("doc") }} Emitir certificado</button>
+    <a class="btn btn-ghost" href="{{ url_for('donations.created', donation_id=donation.id) }}">Volver</a>
+  </div>
+</form>
+
+{% else %}
+<div class="no-print">
+  <section class="page-head" aria-labelledby="titulo">
+    <p class="kicker">Certificado {{ doc.number }}</p>
+    <h1 id="titulo">Certificado <span class="accent">listo</span></h1>
+    <p class="lede">Revísalo e imprímelo o guárdalo como PDF desde el navegador (en el diálogo de impresión, elige «Guardar como PDF»).</p>
+    <div class="actions">
+      <button class="btn btn-primary" type="button" data-print hidden>{{ icon("print") }} Imprimir o guardar PDF</button>
+      <a class="btn btn-ghost" href="{{ url_for('donors.detail', donor_id=donation.donor_id) }}">Ver donante</a>
+    </div>
+  </section>
+</div>
+
+<article class="certificate" aria-labelledby="cert-title">
+  <header class="cert-head">
+    <img src="{{ url_for('static', filename='brand/umbral-horizontal.svg') }}" alt="{{ doc.entity_name }}" width="300" height="72">
+    <div class="cert-meta">
+      <p><strong>N.º {{ doc.number }}</strong><br>Emitido el {{ doc.issued_on }}</p>
+    </div>
+  </header>
+
+  <h2 id="cert-title" class="cert-title">{{ doc.title }}<br><small>{{ doc.subtitle }}</small></h2>
+
+  <p>{{ doc.intro }}</p>
+  <p><strong>CERTIFICA:</strong></p>
+  <ol>
+    {% for text in doc.certifies %}<li>{{ text }}</li>{% endfor %}
+  </ol>
+
+  <table class="cert-table">
+    <caption class="visually-hidden">Resumen de la donación</caption>
+    <tbody>
+      {% for label, value in doc.summary %}
+      <tr><th scope="row">{{ label }}</th><td>{{ value }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <p>{{ doc.closing }}</p>
+
+  <div class="cert-sign">
+    <div class="line" aria-hidden="true"></div>
+    <span>{{ doc.signer_name }}</span>
+    <span>{{ doc.signer_role }} · {{ doc.entity_name }}</span>
+  </div>
+
+  <p class="cert-demo"><strong>Aviso:</strong> {{ doc.demo_notice }}</p>
+</article>
+{% endif %}
+{% endblock %}

@@ -39,9 +39,9 @@ def create_app(test_config=None):
     security.init_app(app)
     _register_filters(app)
 
-    from .views import dashboard, donations, donors, entity, pages
+    from .views import certificates, dashboard, donations, donors, entity, pages
 
-    for module in (pages, dashboard, entity, donors, donations):
+    for module in (pages, dashboard, entity, donors, donations, certificates):
         app.register_blueprint(module.bp)
 
     @app.context_processor

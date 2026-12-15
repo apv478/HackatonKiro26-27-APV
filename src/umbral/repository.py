@@ -109,6 +109,28 @@ def donation_years():
     return [row["y"] for row in rows]
 
 
+# ---------- Certificados (R4.2) ----------
+
+def get_certificate(donation_id):
+    return get_db().execute("SELECT * FROM certificates WHERE donation_id = ?", (donation_id,)).fetchone()
+
+
+def issue_certificate(donation_id, donation_date, issued_on):
+    """Asigna número UMB-AAAA-NNNN correlativo por ejercicio. Idempotente: no renumera."""
+    existing = get_certificate(donation_id)
+    if existing:
+        return existing
+    db = get_db()
+    year = int(str(donation_date)[:4])
+    with db:  # transacción
+        seq = db.execute("SELECT COALESCE(MAX(seq), 0) + 1 FROM certificates WHERE year = ?", (year,)).fetchone()[0]
+        db.execute(
+            "INSERT INTO certificates (donation_id, number, year, seq, issued_at) VALUES (?, ?, ?, ?, ?)",
+            (donation_id, f"UMB-{year}-{seq:04d}", year, seq, issued_on.isoformat()),
+        )
+    return get_certificate(donation_id)
+
+
 def update_donor(donor_id, data):
     db = get_db()
     assignments = ", ".join(f"{field} = ?" for field in DONOR_FIELDS)
