@@ -8,7 +8,7 @@ Auditoría final antes de publicar el repositorio del Hackathon Kiro AWS × Camp
 
 | Área | Resultado |
 |---|---|
-| Tests automáticos | 133 superados (131 previos y 2 de regresión de esta auditoría) |
+| Tests automáticos | 138 superados (131 previos, 2 de la auditoría y 5 de la revisión visual) |
 | Compilación de Python (`compileall`) | Correcta |
 | Instalación desde cero siguiendo el README | Correcta (clon limpio, `venv`, `pip install`, `--seed`, tests) |
 | Recorridos funcionales | 10 de 10 correctos (26 comprobaciones) |
@@ -102,13 +102,12 @@ Se corrigieron dos frases («exportación auxiliar validada», en el README y el
 | Un solo `h1` por página | Script y tests | Correcto |
 | Teclado | Orden de tabulación: primer elemento «Saltar al contenido»; 19 elementos enfocables con nombre accesible en el formulario de donación; sin `tabindex` positivos; regla `:focus-visible` con contorno | Correcto |
 | Formularios y errores | Envío con errores: resumen con foco, enlaces a cada campo, `aria-invalid` | Correcto |
-| Impresión de certificados | Reglas `@media print` activadas por CSSOM en el navegador: ocultan cabecera, pie, banda DEMO y la parte `no-print` | Correcto en simulación |
+| Impresión de certificados | PDF real generado con el motor de impresión de Microsoft Edge 159 (`--print-to-pdf`, A4); ver «Revisión visual y de impresión» | Correcto |
 
 **No verificado** (requiere a una persona o hardware):
 - Prueba con lector de pantalla (NVDA, JAWS u otro).
-- Impresión en una impresora física y el PDF real del diálogo de impresión.
-- Número de páginas del certificado al imprimir. En la simulación, el certificado anual puede ocupar más de una hoja A4.
-- Renderizado de los diagramas Mermaid. Se revisó la sintaxis a mano, sin renderizarlos; GitHub los mostrará al publicar.
+- Impresión en una impresora física (los PDF se generaron con el motor de impresión del navegador, no con el diálogo interactivo).
+- Vista de los diagramas Mermaid en GitHub (requiere publicar). Se renderizaron sin errores con Mermaid 11 en el navegador.
 - Ampliación real al 200 % (se deduce de la prueba a 320 px).
 
 ## Documentación
@@ -118,7 +117,7 @@ Se corrigieron dos frases («exportación auxiliar validada», en el README y el
 | README: instalación y arranque desde cero | Verificado con un clon limpio |
 | `GUIA_CODIGO.md` frente al código | Todos los nombres citados existen (script); 17 rutas documentadas |
 | Enlaces internos de los 18 Markdown | Ninguno roto |
-| Diagramas Mermaid (6) | Tipos válidos (`flowchart`, `sequenceDiagram`, `erDiagram`, `stateDiagram-v2`); sintaxis revisada a mano |
+| Diagramas Mermaid (6) | Analizados y renderizados a SVG sin errores con Mermaid 11 (familia de versiones que usa GitHub); no vistos en GitHub porque no se ha publicado |
 | Requisitos de Kiro frente a funcionalidades | R1–R11 implementados; tareas pendientes: 6.4 (NVDA) y D3 (fichero oficial del modelo 182) |
 | Limitaciones conocidas | README, `docs/modelo-182.md` y este documento |
 | Pitch | Sin funcionalidades experimentales presentadas como resultados; el simulador se presenta como orientativo |
@@ -141,9 +140,49 @@ Se corrigieron dos frases («exportación auxiliar validada», en el README y el
 | 2 | Nota del simulador sobre el límite del IRPF imprecisa | Redactada según los arts. 68.3 y 69.1 de la Ley 35/2006 verificados en el BOE. No cambia ningún cálculo | `test_irpf_limit_notes_cite_verified_articles` |
 | 3 | «Exportación auxiliar validada» en el README y el pitch podía entenderse como validada por la AEAT | Redacción aclarada | — |
 
+## Revisión visual y de impresión
+
+Segunda revisión, a partir de capturas de la persona responsable. Solo se corrigieron defectos reales; la identidad visual no cambia.
+
+### Alineación (escritorio, 1280 px)
+
+Método: script en el navegador que comprueba que cada `dt` empieza a la misma altura que su `dd`, que las cajas de cada fila de formulario están alineadas, que ninguna celda desborda y que la página no se desplaza en horizontal. Pantallas: panel, entidad, nuevo donante, ficha de donante, nueva donación, nueva donación periódica, detalle de donación periódica, simulador y modelo 182. Resultado tras las correcciones: todo alineado y sin desbordamientos.
+
+| # | Defecto | Causa | Corrección |
+|---|---|---|---|
+| 1 | Panel, «Actividad»: etiquetas desalineadas respecto a sus valores | `.form > * + *` añadía margen superior a cada `dt` y `dd` de `dl.facts.form` | `.form.facts > * + * { margin-top: 0 }` |
+| 2 | Modelo 182: encabezados partidos («PR/OV.», «NA/TUR/.») y NIF en tres líneas | `overflow-wrap: anywhere` en `body` | Encabezados, NIF e importes sin cortes a mitad de palabra; encabezados completos («Provincia», «Naturaleza»); tabla con desplazamiento propio si no cabe |
+| 3 | Formularios: la caja de un campo con ayuda quedaba más baja que la del campo vecino (firma, NIF de la entidad) | La ayuda iba entre la etiqueta y la caja | La ayuda va debajo de la caja; sigue enlazada con `aria-describedby` |
+| 4 | (Introducido por el n.º 2 y detectado en esta revisión) El desglose del certificado anual ensanchaba la página a 367 px en móvil | Encabezados e importes sin cortes con el relleno de escritorio | En pantallas de menos de 40 rem: menos relleno y cortes permitidos en las celdas de texto (no en los importes) |
+
+A 320 px se comprobaron de nuevo: panel, entidad, donantes, ficha de donante, donaciones, donación periódica, simulador, modelo 182 y ambos certificados. Sin desplazamiento horizontal y con los NIF en una línea.
+
+### Impresión y PDF
+
+Se generaron PDF reales en A4 con Microsoft Edge 159 sin interfaz (`--print-to-pdf`, sin encabezado ni pie del navegador), sobre una base de datos temporal con un donante de 37 donaciones. Las páginas se analizaron extrayendo el texto de cada una.
+
+| Documento | Antes | Después | Comprobaciones |
+|---|---|---|---|
+| Certificado individual | 2 páginas (la 2.ª solo con cierre y firma) | **1 página** | Pie «Página 1 de 1» |
+| Certificado anual, 2 donaciones | 2 páginas (tabla resumen partida) | **1 página** | Resumen completo |
+| Certificado anual, 37 donaciones | 5 páginas («Importe total» solo en la 5.ª) | **3 páginas** | Cabecera del desglose repetida en las páginas 2 y 3; ninguna fila partida; resumen, cierre, firma y aviso juntos al final; pie «Página X de 3» |
+
+Cambios de impresión (`@media print` en `umbral.css`):
+- filas, puntos de la lista, cabecera, firma y aviso sin partir;
+- cabecera de la tabla repetida en cada página y fila del total solo al final;
+- tabla resumen y bloque final (`.cert-summary`, `.cert-end`) siempre juntos;
+- numeración de páginas;
+- márgenes A4 de 13-15 mm y texto a 10 pt.
+
+Para los bloques se añadieron las clases `cert-summary` y `cert-end` a `certificates/_document.html`; el contenido no cambia.
+
+### Diagramas Mermaid
+
+Los 6 diagramas de `docs/GUIA_CODIGO.md` se analizaron (`mermaid.parse`) y renderizaron (`mermaid.render`) sin errores con Mermaid 11 en el navegador. No necesitaron cambios.
+
 ## Recomendación final
 
-**Se puede publicar.** `main` es estable: 133 tests en verde, instalación reproducible, sin secretos ni datos reales, y con las limitaciones documentadas. Antes del pitch conviene:
-1. imprimir o guardar en PDF un certificado individual y uno anual, y revisar el resultado;
+**Se puede publicar.** `main` es estable: 138 tests en verde, instalación reproducible, sin secretos ni datos reales, y con las limitaciones documentadas. Antes del pitch conviene:
+1. abrir los PDF de prueba o imprimir uno en papel para revisarlo a ojo;
 2. recorrer la aplicación con un lector de pantalla si hay tiempo;
 3. hacer el `push` cuando lo autorice la persona responsable. Este informe no lo realiza.

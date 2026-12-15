@@ -16,13 +16,14 @@
 {% macro field(name, label, value="", errors={}, type="text", required=true, hint="", wide=false, attrs="") -%}
 <div class="field{{ ' field-wide' if wide }}">
   <label for="f-{{ name }}">{{ label }}{% if required %} <span class="req">(obligatorio)</span>{% endif %}</label>
-  {% if hint %}<p class="hint" id="h-{{ name }}">{{ hint }}</p>{% endif %}
   {% if errors.get(name) %}<p class="field-error" id="e-{{ name }}">{{ errors[name] }}</p>{% endif %}
   <input type="{{ type }}" id="f-{{ name }}" name="{{ name }}" value="{{ value if value is not none else '' }}"
     {%- if required %} required aria-required="true"{% endif %}
     {%- if errors.get(name) %} aria-invalid="true"{% endif %}
     {%- if hint or errors.get(name) %} aria-describedby="{{ ('h-' ~ name) if hint }}{{ ' ' if hint and errors.get(name) }}{{ ('e-' ~ name) if errors.get(name) }}"{% endif %}
     {{ attrs|safe }}>
+  {#- La ayuda va debajo de la caja para que las cajas de una misma fila queden alineadas. #}
+  {% if hint %}<p class="hint" id="h-{{ name }}">{{ hint }}</p>{% endif %}
 </div>
 {%- endmacro %}
 

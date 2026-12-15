@@ -32,7 +32,7 @@
   </table>
   {% endif %}
 
-  <table class="cert-table">
+  <table class="cert-table cert-summary">
     <caption class="visually-hidden">Resumen</caption>
     <tbody>
       {% for label, value in doc.summary %}
@@ -41,13 +41,15 @@
     </tbody>
   </table>
 
-  <p>{{ doc.closing }}</p>
+  <div class="cert-end">
+    <p>{{ doc.closing }}</p>
 
-  <div class="cert-sign">
-    <div class="line" aria-hidden="true"></div>
-    <span>{{ doc.signer_name }}</span>
-    <span>{{ doc.signer_role }} · {{ doc.entity_name }}</span>
+    <div class="cert-sign">
+      <div class="line" aria-hidden="true"></div>
+      <span>{{ doc.signer_name }}</span>
+      <span>{{ doc.signer_role }} · {{ doc.entity_name }}</span>
+    </div>
+
+    <p class="cert-demo"><strong>Aviso:</strong> {{ doc.demo_notice }}</p>
   </div>
-
-  <p class="cert-demo"><strong>Aviso:</strong> {{ doc.demo_notice }}</p>
 </article>
