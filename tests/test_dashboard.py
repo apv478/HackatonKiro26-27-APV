@@ -15,7 +15,7 @@ def test_seed_is_valid_and_reproducible(app):
     with app.app_context():
         first = seed.load(DATA)
         second = seed.load(DATA)
-    assert first == second == {"donors": 12, "donations": 18, "certificates": 5}
+    assert first == second == {"donors": 12, "donations": 18, "certificates": 5, "recurring": 2}
 
 
 def test_dashboard_figures_come_from_database(app, client):

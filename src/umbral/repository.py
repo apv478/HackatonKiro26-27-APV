@@ -1,5 +1,7 @@
 """Persistencia. Todas las consultas son parametrizadas (R7.3)."""
 
+import sqlite3
+
 from .db import get_db
 
 ENTITY_FIELDS = ("name", "nif", "address", "postal_code", "city", "province",
@@ -220,6 +222,66 @@ def issue_annual_certificate(donor_id, year, total_cents, donation_count, issued
             (donor_id, year, f"UMB-AN-{year}-{seq:04d}", seq, total_cents, donation_count, issued_on.isoformat()),
         )
     return get_annual_certificate(donor_id, year)
+
+
+# ---------- Donaciones periódicas (R9) ----------
+
+RECURRING_SELECT = ("SELECT r.*, d.name AS donor_name, d.nif AS donor_nif, "
+                    "(SELECT COUNT(*) FROM donations n WHERE n.recurring_id = r.id) AS received_count, "
+                    "(SELECT COALESCE(SUM(amount_cents), 0) FROM donations n WHERE n.recurring_id = r.id) AS received_cents "
+                    "FROM recurring_donations r JOIN donors d ON d.id = r.donor_id")
+
+
+def create_recurring(data):
+    db = get_db()
+    cursor = db.execute(
+        "INSERT INTO recurring_donations (donor_id, amount_cents, frequency, start_date, end_date, payment_method, purpose) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?)",
+        (data["donor_id"], data["amount_cents"], data["frequency"], data["start_date"].isoformat(),
+         data["end_date"].isoformat() if data["end_date"] else None, data["payment_method"], data["purpose"]),
+    )
+    db.commit()
+    return cursor.lastrowid
+
+
+def list_recurring(donor_id=None):
+    sql, params = RECURRING_SELECT, ()
+    if donor_id:
+        sql += " WHERE r.donor_id = ?"
+        params = (donor_id,)
+    return get_db().execute(sql + " ORDER BY r.status, d.name COLLATE NOCASE", params).fetchall()
+
+
+def get_recurring(recurring_id):
+    return get_db().execute(RECURRING_SELECT + " WHERE r.id = ?", (recurring_id,)).fetchone()
+
+
+def set_recurring_status(recurring_id, status):
+    db = get_db()
+    db.execute("UPDATE recurring_donations SET status = ?, updated_at = datetime('now') WHERE id = ?",
+               (status, recurring_id))
+    db.commit()
+
+
+def received_occurrences(recurring_id):
+    rows = get_db().execute("SELECT occurrence_date FROM donations WHERE recurring_id = ?", (recurring_id,))
+    return [row["occurrence_date"] for row in rows]
+
+
+def register_occurrence(plan, occurrence_date, received_on):
+    """Crea la donación de una cuota confirmada. Devuelve None si esa cuota ya estaba registrada."""
+    db = get_db()
+    try:
+        with db:
+            cursor = db.execute(
+                "INSERT INTO donations (donor_id, date, amount_cents, payment_method, purpose, recurring_id, occurrence_date) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (plan["donor_id"], received_on.isoformat(), plan["amount_cents"], plan["payment_method"],
+                 plan["purpose"], plan["id"], occurrence_date.isoformat()),
+            )
+    except sqlite3.IntegrityError:
+        return None
+    return cursor.lastrowid
 
 
 def update_donor(donor_id, data):

@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% from "partials/forms.html" import csrf %}
+{% block title %}Donación periódica de {{ plan.donor_name }}{% endblock %}
+{% block content %}
+<section class="page-head" aria-labelledby="titulo">
+  <p class="kicker">Donación periódica · {{ statuses[plan.status] }}</p>
+  <h1 id="titulo">{{ plan.amount_cents|eur }} <span class="accent">{{ frequencies[plan.frequency]|lower }}</span></h1>
+  <p class="lede">De <a href="{{ url_for('donors.detail', donor_id=plan.donor_id) }}">{{ plan.donor_name }}</a>. Recibido hasta hoy: {{ plan.received_cents|eur }} en {{ plan.received_count }} {{ "cuota" if plan.received_count == 1 else "cuotas" }}.</p>
+</section>
+
+<div class="split">
+  <div class="form">
+    <h2 class="section-title">Programación</h2>
+    <dl class="facts">
+      <dt>Estado</dt><dd>{{ statuses[plan.status] }}</dd>
+      <dt>Periodicidad</dt><dd>{{ frequencies[plan.frequency] }}</dd>
+      <dt>Inicio</dt><dd>{{ plan.start_date|date_es }}</dd>
+      <dt>Finalización</dt><dd>{{ plan.end_date|date_es if plan.end_date else "Sin fecha de fin" }}</dd>
+      <dt>Forma de pago prevista</dt><dd>{{ plan.payment_method|payment_label }}</dd>
+      <dt>Destino</dt><dd>{{ plan.purpose }}</dd>
+    </dl>
+    {% if plan.status != "cancelada" %}
+    <form method="post" action="{{ url_for('recurring.change_status', recurring_id=plan.id) }}" class="actions">
+      {{ csrf() }}
+      {% if plan.status == "activa" %}
+      <button class="btn btn-ghost" type="submit" name="action" value="pausar">Pausar</button>
+      {% else %}
+      <button class="btn btn-ghost" type="submit" name="action" value="reactivar">Reactivar</button>
+      {% endif %}
+      <button class="btn btn-ghost" type="submit" name="action" value="cancelar">Cancelar recurrencia</button>
+    </form>
+    <p class="hint">Cancelar es definitivo. Las donaciones ya recibidas se conservan.</p>
+    {% endif %}
+  </div>
+
+  <section class="form" aria-labelledby="pendientes">
+    <h2 id="pendientes" class="section-title">Cuotas pendientes de confirmar</h2>
+    {% if plan.status != "activa" %}
+    <p>La recurrencia está {{ statuses[plan.status]|lower }}: no genera cuotas pendientes.</p>
+    {% elif not pending %}
+    <p>No hay cuotas vencidas sin registrar.</p>
+    {% else %}
+    <p>Confirma solo las cuotas cuyo importe hayas comprobado que se ha recibido. Al confirmarla se crea la donación.</p>
+    <ul class="occurrences">
+      {% for occ in pending %}
+      <li>
+        <form method="post" action="{{ url_for('recurring.confirm_occurrence', recurring_id=plan.id) }}" class="occurrence">
+          {{ csrf() }}
+          <input type="hidden" name="occurrence" value="{{ occ.isoformat() }}">
+          <p class="occurrence-title"><strong>Cuota del {{ occ|date_es }}</strong> · {{ plan.amount_cents|eur }}</p>
+          <div class="field">
+            <label for="rd-{{ loop.index }}">Fecha de recepción</label>
+            <input type="date" id="rd-{{ loop.index }}" name="received_date" value="{{ occ.isoformat() }}" max="{{ today }}" required>
+          </div>
+          <button class="btn btn-primary" type="submit">Confirmar recibida<span class="visually-hidden"> la cuota del {{ occ|date_es }}</span></button>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </section>
+</div>
+
+<section aria-labelledby="generadas">
+  <h2 id="generadas" class="section-title">Donaciones recibidas de esta recurrencia</h2>
+  <div class="table-wrap">
+    <table class="table-stack">
+      <caption class="visually-hidden">Donaciones recibidas de esta recurrencia</caption>
+      <thead><tr><th scope="col">Cuota</th><th scope="col">Recibida el</th><th scope="col" class="num">Importe</th><th scope="col">Certificado</th></tr></thead>
+      <tbody>
+        {% for d in donations %}
+        <tr>
+          <td data-label="Cuota">{{ d.occurrence_date|date_es }}</td>
+          <td data-label="Recibida el">{{ d.date|date_es }}</td>
+          <td data-label="Importe" class="num">{{ d.amount_cents|eur }}</td>
+          <td data-label="Certificado"><a href="{{ url_for('certificates.show', donation_id=d.id) }}">{{ d.certificate_number or "Emitir" }}<span class="visually-hidden"> certificado de la cuota del {{ d.occurrence_date|date_es }}</span></a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="empty">Todavía no se ha registrado ninguna cuota.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

@@ -5,7 +5,8 @@ from datetime import date
 
 from . import repository
 from .db import get_db, init_db
-from .validators import donation_form, donor_form, entity_form
+from .recurring import FREQUENCIES
+from .validators import donation_form, donor_form, entity_form, recurring_form
 
 DATA_FILE = "datos_sinteticos.json"
 
@@ -14,7 +15,8 @@ def load(path):
     """Valida cada registro con los mismos validadores que la interfaz y lo inserta."""
     data = json.loads(path.read_text(encoding="utf-8"))
     db = get_db()
-    db.executescript("DROP TABLE IF EXISTS annual_certificates; DROP TABLE IF EXISTS certificates; DROP TABLE IF EXISTS donations; "
+    db.executescript("DROP TABLE IF EXISTS annual_certificates; DROP TABLE IF EXISTS certificates; "
+                     "DROP TABLE IF EXISTS donations; DROP TABLE IF EXISTS recurring_donations; "
                      "DROP TABLE IF EXISTS donors; DROP TABLE IF EXISTS entity;")
     init_db(db)
 
@@ -34,11 +36,17 @@ def load(path):
         _check(form, f"donación {raw}")
         donation_ids.append(repository.create_donation(form.data))
 
+    for raw in data.get("recurring", []):
+        form = recurring_form({**raw, "donor_id": str(ids[raw["donor"]])}, FREQUENCIES)
+        _check(form, f"donación periódica {raw}")
+        repository.create_recurring(form.data)
+
     for index in data.get("certificates_for", []):
         donation = repository.get_donation(donation_ids[index])
         repository.issue_certificate(donation["id"], donation["date"], date.fromisoformat(donation["date"]))
 
-    return {"donors": len(ids), "donations": len(donation_ids), "certificates": len(data.get("certificates_for", []))}
+    return {"donors": len(ids), "donations": len(donation_ids), "certificates": len(data.get("certificates_for", [])),
+            "recurring": len(data.get("recurring", []))}
 
 
 def _check(form, label):

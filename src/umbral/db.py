@@ -71,6 +71,35 @@ CREATE TABLE IF NOT EXISTS annual_certificates (
     UNIQUE (donor_id, year),
     UNIQUE (year, seq)
 );
+
+-- Donaciones periódicas (R9): el plan programado. Las cuotas recibidas son filas de donations.
+CREATE TABLE IF NOT EXISTS recurring_donations (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    donor_id INTEGER NOT NULL REFERENCES donors(id) ON DELETE RESTRICT,
+    amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
+    frequency TEXT NOT NULL CHECK (frequency IN ('mensual', 'trimestral', 'semestral', 'anual')),
+    start_date TEXT NOT NULL,
+    end_date TEXT,
+    payment_method TEXT NOT NULL,
+    purpose TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'activa' CHECK (status IN ('activa', 'pausada', 'cancelada')),
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+"""
+
+# Columnas añadidas después de la primera versión: se crean también en bases de datos existentes.
+MIGRATIONS = {
+    "donations": {
+        "recurring_id": "INTEGER REFERENCES recurring_donations(id)",
+        "occurrence_date": "TEXT",
+    },
+}
+
+# Una cuota de una recurrencia solo puede registrarse una vez (evita duplicados).
+POST_MIGRATION = """
+CREATE UNIQUE INDEX IF NOT EXISTS idx_donations_occurrence
+    ON donations(recurring_id, occurrence_date) WHERE recurring_id IS NOT NULL;
 """
 
 DEFAULT_ENTITY = {
@@ -104,6 +133,12 @@ def close_db(_exc=None):
 def init_db(db=None):
     db = db or get_db()
     db.executescript(SCHEMA)
+    for table, columns in MIGRATIONS.items():
+        present = {row["name"] for row in db.execute(f"PRAGMA table_info({table})")}
+        for column, definition in columns.items():
+            if column not in present:
+                db.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
+    db.executescript(POST_MIGRATION)
     exists = db.execute("SELECT 1 FROM entity WHERE id = 1").fetchone()
     if not exists:
         columns = ", ".join(DEFAULT_ENTITY)

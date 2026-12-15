@@ -13,38 +13,280 @@
     "signer_role": "Secretaria del Patronato"
   },
   "donors": [
-    {"key": "marta", "kind": "fisica", "name": "Marta Ruiz Peña", "nif": "99000001C", "address": "Calle de los Almendros, 4, 2.º B", "postal_code": "50008", "city": "Zaragoza", "province": "Zaragoza"},
-    {"key": "jon", "kind": "fisica", "name": "Jon Arrieta Lasa", "nif": "99000002K", "address": "Avenida del Puerto Viejo, 31", "postal_code": "48991", "city": "Getxo", "province": "Bizkaia"},
-    {"key": "aitana", "kind": "fisica", "name": "Aitana Gil Moreno", "nif": "99000003E", "address": "Plaza de la Linterna, 7, 1.º", "postal_code": "46001", "city": "València", "province": "Valencia"},
-    {"key": "samuel", "kind": "fisica", "name": "Samuel Okafor Díaz", "nif": "99000004T", "address": "Calle Peña Roja, 15", "postal_code": "28045", "city": "Madrid", "province": "Madrid"},
-    {"key": "lucia", "kind": "fisica", "name": "Lucía Benet Soler", "nif": "99000005R", "address": "Carrer de la Brúixola, 22, 3.º 1.ª", "postal_code": "08012", "city": "Barcelona", "province": "Barcelona"},
-    {"key": "pablo", "kind": "fisica", "name": "Pablo Navas Cuesta", "nif": "99000006W", "address": "Calle del Molino Alto, 9", "postal_code": "41003", "city": "Sevilla", "province": "Sevilla"},
-    {"key": "irene", "kind": "fisica", "name": "Irene Castaño Vidal", "nif": "99000007A", "address": "Paseo de las Acacias, 56", "postal_code": "22002", "city": "Huesca", "province": "Huesca"},
-    {"key": "yasmin", "kind": "fisica", "name": "Yasmín El Amrani Ortiz", "nif": "Z9900001R", "address": "Calle Tejedores, 3, bajo", "postal_code": "44001", "city": "Teruel", "province": "Teruel"},
-    {"key": "andrei", "kind": "fisica", "name": "Andrei Popescu Marín", "nif": "Y9900002B", "address": "Calle de la Huerta Nueva, 18", "postal_code": "30005", "city": "Murcia", "province": "Murcia"},
-    {"key": "talleres", "kind": "juridica", "name": "Talleres Cierzo, S.L.", "nif": "B99000010", "address": "Polígono Las Vías, nave 14", "postal_code": "50014", "city": "Zaragoza", "province": "Zaragoza"},
-    {"key": "libreria", "kind": "juridica", "name": "Librería El Faro Azul, S.L.", "nif": "B99000028", "address": "Calle del Faro, 2", "postal_code": "39001", "city": "Santander", "province": "Cantabria"},
-    {"key": "coop", "kind": "juridica", "name": "Cooperativa Horizonte Verde, S.L.", "nif": "B99000036", "address": "Camino de la Ermita, s/n", "postal_code": "26001", "city": "Logroño", "province": "La Rioja"}
+    {
+      "key": "marta",
+      "kind": "fisica",
+      "name": "Marta Ruiz Peña",
+      "nif": "99000001C",
+      "address": "Calle de los Almendros, 4, 2.º B",
+      "postal_code": "50008",
+      "city": "Zaragoza",
+      "province": "Zaragoza"
+    },
+    {
+      "key": "jon",
+      "kind": "fisica",
+      "name": "Jon Arrieta Lasa",
+      "nif": "99000002K",
+      "address": "Avenida del Puerto Viejo, 31",
+      "postal_code": "48991",
+      "city": "Getxo",
+      "province": "Bizkaia"
+    },
+    {
+      "key": "aitana",
+      "kind": "fisica",
+      "name": "Aitana Gil Moreno",
+      "nif": "99000003E",
+      "address": "Plaza de la Linterna, 7, 1.º",
+      "postal_code": "46001",
+      "city": "València",
+      "province": "Valencia"
+    },
+    {
+      "key": "samuel",
+      "kind": "fisica",
+      "name": "Samuel Okafor Díaz",
+      "nif": "99000004T",
+      "address": "Calle Peña Roja, 15",
+      "postal_code": "28045",
+      "city": "Madrid",
+      "province": "Madrid"
+    },
+    {
+      "key": "lucia",
+      "kind": "fisica",
+      "name": "Lucía Benet Soler",
+      "nif": "99000005R",
+      "address": "Carrer de la Brúixola, 22, 3.º 1.ª",
+      "postal_code": "08012",
+      "city": "Barcelona",
+      "province": "Barcelona"
+    },
+    {
+      "key": "pablo",
+      "kind": "fisica",
+      "name": "Pablo Navas Cuesta",
+      "nif": "99000006W",
+      "address": "Calle del Molino Alto, 9",
+      "postal_code": "41003",
+      "city": "Sevilla",
+      "province": "Sevilla"
+    },
+    {
+      "key": "irene",
+      "kind": "fisica",
+      "name": "Irene Castaño Vidal",
+      "nif": "99000007A",
+      "address": "Paseo de las Acacias, 56",
+      "postal_code": "22002",
+      "city": "Huesca",
+      "province": "Huesca"
+    },
+    {
+      "key": "yasmin",
+      "kind": "fisica",
+      "name": "Yasmín El Amrani Ortiz",
+      "nif": "Z9900001R",
+      "address": "Calle Tejedores, 3, bajo",
+      "postal_code": "44001",
+      "city": "Teruel",
+      "province": "Teruel"
+    },
+    {
+      "key": "andrei",
+      "kind": "fisica",
+      "name": "Andrei Popescu Marín",
+      "nif": "Y9900002B",
+      "address": "Calle de la Huerta Nueva, 18",
+      "postal_code": "30005",
+      "city": "Murcia",
+      "province": "Murcia"
+    },
+    {
+      "key": "talleres",
+      "kind": "juridica",
+      "name": "Talleres Cierzo, S.L.",
+      "nif": "B99000010",
+      "address": "Polígono Las Vías, nave 14",
+      "postal_code": "50014",
+      "city": "Zaragoza",
+      "province": "Zaragoza"
+    },
+    {
+      "key": "libreria",
+      "kind": "juridica",
+      "name": "Librería El Faro Azul, S.L.",
+      "nif": "B99000028",
+      "address": "Calle del Faro, 2",
+      "postal_code": "39001",
+      "city": "Santander",
+      "province": "Cantabria"
+    },
+    {
+      "key": "coop",
+      "kind": "juridica",
+      "name": "Cooperativa Horizonte Verde, S.L.",
+      "nif": "B99000036",
+      "address": "Camino de la Ermita, s/n",
+      "postal_code": "26001",
+      "city": "Logroño",
+      "province": "La Rioja"
+    }
   ],
   "donations": [
-    {"donor": "marta", "date": "2024-03-12", "amount": "50,00", "payment_method": "domiciliacion", "purpose": "Programa de formación profesional para jóvenes"},
-    {"donor": "marta", "date": "2025-03-12", "amount": "60,00", "payment_method": "domiciliacion", "purpose": "Programa de formación profesional para jóvenes"},
-    {"donor": "marta", "date": "2026-03-12", "amount": "75,00", "payment_method": "domiciliacion", "purpose": "Programa de formación profesional para jóvenes"},
-    {"donor": "jon", "date": "2026-01-20", "amount": "150,00", "payment_method": "transferencia", "purpose": "Mentoría y orientación laboral"},
-    {"donor": "jon", "date": "2026-06-20", "amount": "150,00", "payment_method": "transferencia", "purpose": "Mentoría y orientación laboral"},
-    {"donor": "aitana", "date": "2026-02-14", "amount": "25,00", "payment_method": "bizum", "purpose": "Becas de transporte y material formativo"},
-    {"donor": "samuel", "date": "2026-04-03", "amount": "300,00", "payment_method": "tarjeta", "purpose": "Fines generales de la fundación"},
-    {"donor": "lucia", "date": "2025-11-28", "amount": "40,00", "payment_method": "bizum", "purpose": "Becas de transporte y material formativo"},
-    {"donor": "lucia", "date": "2026-05-09", "amount": "40,00", "payment_method": "bizum", "purpose": "Becas de transporte y material formativo"},
-    {"donor": "lucia", "date": "2026-09-09", "amount": "40,00", "payment_method": "bizum", "purpose": "Becas de transporte y material formativo"},
-    {"donor": "pablo", "date": "2026-07-15", "amount": "1.200,00", "payment_method": "transferencia", "purpose": "Programa de formación profesional para jóvenes"},
-    {"donor": "irene", "date": "2026-10-01", "amount": "20,00", "payment_method": "efectivo", "purpose": "Fines generales de la fundación"},
-    {"donor": "yasmin", "date": "2026-11-18", "amount": "35,50", "payment_method": "tarjeta", "purpose": "Mentoría y orientación laboral"},
-    {"donor": "andrei", "date": "2026-08-22", "amount": "100,00", "payment_method": "transferencia", "purpose": "Becas de transporte y material formativo"},
-    {"donor": "talleres", "date": "2026-05-30", "amount": "2.500,00", "payment_method": "transferencia", "purpose": "Programa de formación profesional para jóvenes"},
-    {"donor": "talleres", "date": "2026-12-01", "amount": "1.500,00", "payment_method": "transferencia", "purpose": "Mentoría y orientación laboral"},
-    {"donor": "libreria", "date": "2026-09-23", "amount": "750,00", "payment_method": "transferencia", "purpose": "Becas de transporte y material formativo"},
-    {"donor": "coop", "date": "2026-10-15", "amount": "1.000,00", "payment_method": "transferencia", "purpose": "Fines generales de la fundación"}
+    {
+      "donor": "marta",
+      "date": "2024-03-12",
+      "amount": "50,00",
+      "payment_method": "domiciliacion",
+      "purpose": "Programa de formación profesional para jóvenes"
+    },
+    {
+      "donor": "marta",
+      "date": "2025-03-12",
+      "amount": "60,00",
+      "payment_method": "domiciliacion",
+      "purpose": "Programa de formación profesional para jóvenes"
+    },
+    {
+      "donor": "marta",
+      "date": "2026-03-12",
+      "amount": "75,00",
+      "payment_method": "domiciliacion",
+      "purpose": "Programa de formación profesional para jóvenes"
+    },
+    {
+      "donor": "jon",
+      "date": "2026-01-20",
+      "amount": "150,00",
+      "payment_method": "transferencia",
+      "purpose": "Mentoría y orientación laboral"
+    },
+    {
+      "donor": "jon",
+      "date": "2026-06-20",
+      "amount": "150,00",
+      "payment_method": "transferencia",
+      "purpose": "Mentoría y orientación laboral"
+    },
+    {
+      "donor": "aitana",
+      "date": "2026-02-14",
+      "amount": "25,00",
+      "payment_method": "bizum",
+      "purpose": "Becas de transporte y material formativo"
+    },
+    {
+      "donor": "samuel",
+      "date": "2026-04-03",
+      "amount": "300,00",
+      "payment_method": "tarjeta",
+      "purpose": "Fines generales de la fundación"
+    },
+    {
+      "donor": "lucia",
+      "date": "2025-11-28",
+      "amount": "40,00",
+      "payment_method": "bizum",
+      "purpose": "Becas de transporte y material formativo"
+    },
+    {
+      "donor": "lucia",
+      "date": "2026-05-09",
+      "amount": "40,00",
+      "payment_method": "bizum",
+      "purpose": "Becas de transporte y material formativo"
+    },
+    {
+      "donor": "lucia",
+      "date": "2026-09-09",
+      "amount": "40,00",
+      "payment_method": "bizum",
+      "purpose": "Becas de transporte y material formativo"
+    },
+    {
+      "donor": "pablo",
+      "date": "2026-07-15",
+      "amount": "1.200,00",
+      "payment_method": "transferencia",
+      "purpose": "Programa de formación profesional para jóvenes"
+    },
+    {
+      "donor": "irene",
+      "date": "2026-10-01",
+      "amount": "20,00",
+      "payment_method": "efectivo",
+      "purpose": "Fines generales de la fundación"
+    },
+    {
+      "donor": "yasmin",
+      "date": "2026-11-18",
+      "amount": "35,50",
+      "payment_method": "tarjeta",
+      "purpose": "Mentoría y orientación laboral"
+    },
+    {
+      "donor": "andrei",
+      "date": "2026-08-22",
+      "amount": "100,00",
+      "payment_method": "transferencia",
+      "purpose": "Becas de transporte y material formativo"
+    },
+    {
+      "donor": "talleres",
+      "date": "2026-05-30",
+      "amount": "2.500,00",
+      "payment_method": "transferencia",
+      "purpose": "Programa de formación profesional para jóvenes"
+    },
+    {
+      "donor": "talleres",
+      "date": "2026-12-01",
+      "amount": "1.500,00",
+      "payment_method": "transferencia",
+      "purpose": "Mentoría y orientación laboral"
+    },
+    {
+      "donor": "libreria",
+      "date": "2026-09-23",
+      "amount": "750,00",
+      "payment_method": "transferencia",
+      "purpose": "Becas de transporte y material formativo"
+    },
+    {
+      "donor": "coop",
+      "date": "2026-10-15",
+      "amount": "1.000,00",
+      "payment_method": "transferencia",
+      "purpose": "Fines generales de la fundación"
+    }
   ],
-  "certificates_for": [0, 1, 3, 10, 14]
+  "recurring": [
+    {
+      "donor": "lucia",
+      "amount": "10,00",
+      "frequency": "mensual",
+      "start_date": "2026-09-05",
+      "end_date": "",
+      "payment_method": "domiciliacion",
+      "purpose": "Becas de transporte y material formativo"
+    },
+    {
+      "donor": "jon",
+      "amount": "150,00",
+      "frequency": "semestral",
+      "start_date": "2027-01-20",
+      "end_date": "2028-12-31",
+      "payment_method": "transferencia",
+      "purpose": "Mentoría y orientación laboral"
+    }
+  ],
+  "certificates_for": [
+    0,
+    1,
+    3,
+    10,
+    14
+  ]
 }

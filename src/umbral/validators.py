@@ -152,6 +152,17 @@ def validate_choice(value, choices, *, label):
     return value
 
 
+def parse_plan_date(value, *, label="la fecha"):
+    """Fecha de una recurrencia: puede ser futura (hasta 5 años), a diferencia de una donación recibida."""
+    try:
+        parsed = date.fromisoformat((value or "").strip())
+    except ValueError:
+        raise ValidationError(f"Escribe {label} con día, mes y año.") from None
+    if parsed.year < 2000 or parsed > date.today().replace(year=date.today().year + 5):
+        raise ValidationError(f"{label[0].upper() + label[1:]} debe estar entre el año 2000 y dentro de cinco años.")
+    return parsed
+
+
 class Form:
     """Acumula datos limpios y errores por campo."""
 
@@ -197,6 +208,30 @@ def entity_form(raw):
     form.field("signer_role", clean_text, label="el cargo de quien firma", max_len=120)
     form.data["law_49_2002"] = 1 if raw.get("law_49_2002") == "1" else 0
     form.data["beneficiary_art16"] = 1 if raw.get("beneficiary_art16") == "1" else 0
+    return form
+
+
+def recurring_form(raw, frequencies):
+    form = Form(raw)
+    try:
+        form.data["donor_id"] = int(raw.get("donor_id") or "")
+    except ValueError:
+        form.errors["donor_id"] = "Elige la persona o entidad donante."
+    try:
+        form.data["amount_cents"] = parse_amount(raw.get("amount"))
+    except ValidationError as exc:
+        form.errors["amount"] = str(exc)
+    form.field("frequency", validate_choice, frequencies, label="la periodicidad")
+    form.field("start_date", parse_plan_date, label="la fecha de inicio")
+    if (raw.get("end_date") or "").strip():
+        form.field("end_date", parse_plan_date, label="la fecha de finalización")
+        start, end = form.data.get("start_date"), form.data.get("end_date")
+        if start and end and end < start:
+            form.errors["end_date"] = "La fecha de finalización no puede ser anterior a la de inicio."
+    else:
+        form.data["end_date"] = None
+    form.field("payment_method", validate_choice, PAYMENT_METHODS, label="la forma de pago")
+    form.field("purpose", clean_text, label="el destino de la donación", max_len=200)
     return form
 
 
