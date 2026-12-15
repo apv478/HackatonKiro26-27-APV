@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "partials/forms.html" import field, select, error_summary, csrf %}
+{% block title %}Registrar donación{% endblock %}
+{% block content %}
+<section class="page-head" aria-labelledby="titulo">
+  <p class="kicker">Donaciones en dinero</p>
+  <h1 id="titulo">Nueva <span class="accent">donación</span></h1>
+  <p class="lede">Registra la donación y emite su certificado al momento.</p>
+</section>
+
+{% if not donors %}
+<div class="flash flash-info">
+  <p>Antes de registrar una donación tienes que dar de alta a la persona o entidad donante.</p>
+  <p><a class="btn btn-primary" href="{{ url_for('donors.create') }}">Dar de alta un donante</a></p>
+</div>
+{% else %}
+
+{{ error_summary(errors, labels) }}
+
+<form class="form" method="post" action="{{ url_for('donations.create') }}" novalidate>
+  {{ csrf() }}
+  <div class="form-grid">
+    {{ select("donor_id", labels.donor_id, donors_options, values.get("donor_id", ""), errors, placeholder="Elige el donante", wide=true) }}
+    {{ field("date", labels.date, values.get("date"), errors, type="date", attrs='max="' ~ today ~ '"') }}
+    {{ field("amount", labels.amount ~ " en euros", values.get("amount"), errors, hint="Por ejemplo: 50 o 1.250,75", attrs='inputmode="decimal" autocomplete="off" maxlength="15"') }}
+    {{ select("payment_method", labels.payment_method, payment_methods.items(), values.get("payment_method", ""), errors) }}
+    {{ field("purpose", labels.purpose, values.get("purpose"), errors, wide=true, hint="Aparece en el certificado. Elige una sugerencia o escribe el destino.", attrs='list="purposes" maxlength="200"') }}
+  </div>
+  <datalist id="purposes">
+    {% for p in purposes %}<option value="{{ p }}">{% endfor %}
+  </datalist>
+  <div class="actions">
+    <button class="btn btn-primary" type="submit">Registrar donación</button>
+    <a class="btn btn-ghost" href="{{ url_for('donations.index') }}">Cancelar</a>
+  </div>
+</form>
+{% endif %}
+{% endblock %}

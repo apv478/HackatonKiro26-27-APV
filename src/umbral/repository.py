@@ -59,6 +59,56 @@ def create_donor(data):
     return cursor.lastrowid
 
 
+def donor_options():
+    return get_db().execute("SELECT id, name, nif FROM donors ORDER BY name COLLATE NOCASE").fetchall()
+
+
+# ---------- Donaciones (R3) ----------
+
+DONATION_SELECT = """
+    SELECT n.*, d.name AS donor_name, d.nif AS donor_nif, c.number AS certificate_number
+    FROM donations n
+    JOIN donors d ON d.id = n.donor_id
+    LEFT JOIN certificates c ON c.donation_id = n.id
+"""
+
+
+def create_donation(data):
+    db = get_db()
+    cursor = db.execute(
+        "INSERT INTO donations (donor_id, date, amount_cents, payment_method, purpose) VALUES (?, ?, ?, ?, ?)",
+        (data["donor_id"], data["date"].isoformat(), data["amount_cents"], data["payment_method"], data["purpose"]),
+    )
+    db.commit()
+    return cursor.lastrowid
+
+
+def list_donations(donor_id=None, year=None, limit=None):
+    sql, params, where = DONATION_SELECT, [], []
+    if donor_id:
+        where.append("n.donor_id = ?")
+        params.append(donor_id)
+    if year:
+        where.append("substr(n.date, 1, 4) = ?")
+        params.append(str(year))
+    if where:
+        sql += " WHERE " + " AND ".join(where)
+    sql += " ORDER BY n.date DESC, n.id DESC"
+    if limit:
+        sql += " LIMIT ?"
+        params.append(int(limit))
+    return get_db().execute(sql, params).fetchall()
+
+
+def get_donation(donation_id):
+    return get_db().execute(DONATION_SELECT + " WHERE n.id = ?", (donation_id,)).fetchone()
+
+
+def donation_years():
+    rows = get_db().execute("SELECT DISTINCT substr(date, 1, 4) AS y FROM donations ORDER BY y DESC").fetchall()
+    return [row["y"] for row in rows]
+
+
 def update_donor(donor_id, data):
     db = get_db()
     assignments = ", ".join(f"{field} = ?" for field in DONOR_FIELDS)
