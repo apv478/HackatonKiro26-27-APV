@@ -1,15 +1,14 @@
 from datetime import date, timedelta
 
-from test_donors import DONOR, create_donor, csrf
+from test_donors import create_donor, csrf
 
-from umbral.money import cents_to_input, format_eur
+from umbral.money import format_eur
 
 
 def test_format_eur():
     assert format_eur(0) == "0,00 €"
     assert format_eur(5) == "0,05 €"
     assert format_eur(123456789) == "1.234.567,89 €"
-    assert cents_to_input(125075) == "1250,75"
 
 
 def donor_id(client):

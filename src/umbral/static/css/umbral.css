@@ -283,12 +283,6 @@ thead th { background: var(--ink); color: var(--paper); font-size: 0.85rem; lett
 tbody tr:hover { background: #fbf8f2; }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .mono { font-family: Consolas, "Cascadia Mono", ui-monospace, monospace; }
-.tag {
-  display: inline-block;
-  font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
-  padding: 0.1rem 0.45rem;
-  border: 2px solid var(--ink);
-}
 .empty { padding: 1.5rem 1rem; }
 
 @media (max-width: 40rem) {

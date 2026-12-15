@@ -51,9 +51,7 @@
         <td data-label="Forma de pago">{{ d.payment_method|payment_label }}</td>
         <td data-label="Importe" class="num">{{ d.amount_cents|eur }}</td>
         <td data-label="Certificado">
-          {% if 'certificates.show' in nav_endpoints %}
           <a href="{{ url_for('certificates.show', donation_id=d.id) }}">{{ d.certificate_number or "Emitir" }}<span class="visually-hidden"> certificado de {{ d.donor_name }}, {{ d.date|date_es }}</span></a>
-          {% else %}—{% endif %}
         </td>
       </tr>
       {% else %}

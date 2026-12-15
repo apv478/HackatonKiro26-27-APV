@@ -57,7 +57,8 @@ def edit(donor_id):
 def detail(donor_id):
     donor = repository.get_donor(donor_id) or abort(404)
     donations = repository.list_donations(donor_id=donor_id)
-    return render_template("donors/detail.html", donor=donor, donations=donations, kinds=DONOR_KINDS)
+    return render_template("donors/detail.html", donor=donor, donations=donations, kinds=DONOR_KINDS,
+                           total_cents=sum(d["amount_cents"] for d in donations))
 
 
 def _render_form(values, errors, *, is_new, donor=None):
