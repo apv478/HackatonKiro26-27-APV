@@ -18,6 +18,8 @@ Regla de proyecto: [.kiro/steering/proteccion-datos.md](../.kiro/steering/protec
 | Cabeceras de seguridad | Hecho | CSP, `nosniff`, `Referrer-Policy`, `X-Frame-Options` |
 | Cookie de sesión `HttpOnly` y `SameSite=Lax` | Hecho | `create_app` |
 | Sin secretos en el repositorio | Hecho | `SECRET_KEY` por variable de entorno o aleatoria; `.gitignore` excluye `instance/` y `.env` |
+| Exportación del modelo 182 | Hecho | NIF ocultos en la vista previa; descarga con CSRF y `Cache-Control: no-store`; aviso de guardar el archivo en lugar protegido |
+| Simulador fiscal | Hecho | No guarda ningún dato introducido |
 | Registro de la versión aceptada | Pendiente | Extra |
 | Consulta, exportación y borrado de datos propios | Pendiente | Extra |
 | Usuarios y contraseñas cifradas | Fuera de alcance | La demo no tiene inicio de sesión: uso local por el personal de la entidad |

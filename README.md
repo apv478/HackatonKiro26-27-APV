@@ -13,6 +13,8 @@ Proyecto del **Hackathon Kiro AWS × Campus Digital FP** (15 de diciembre de 202
 - Briefing original del reto: [docs/briefing.md](docs/briefing.md)
 - Arquitectura: [docs/arquitectura.md](docs/arquitectura.md)
 - Especificaciones Kiro: [.kiro/specs/donaciones/](.kiro/specs/donaciones/)
+- Guía para entender y modificar el código: [docs/GUIA_CODIGO.md](docs/GUIA_CODIGO.md)
+- Modelo 182 (alcance y limitaciones): [docs/modelo-182.md](docs/modelo-182.md)
 - Guion del pitch: [docs/pitch.md](docs/pitch.md)
 
 ---
@@ -43,7 +45,7 @@ En Linux o macOS usa `.venv/bin/python` en lugar de `.\.venv\Scripts\python`.
 .\.venv\Scripts\python -m pytest -q
 ```
 
-74 tests: validadores de NIF/NIE/CIF, importes, fechas, contenido del certificado del art. 24, numeración correlativa, CSRF, cabeceras de seguridad, inyección SQL, panel y datos sintéticos.
+131 tests: validadores de NIF/NIE/CIF, importes y fechas; contenido y numeración de los certificados individual y anual; recurrencias (fechas, estados, duplicados, cancelación); reglas fiscales (tramos, límites, recurrencia, ejercicios, redondeo); exportación del modelo 182; CSRF, cabeceras, inyección SQL; panel, datos sintéticos y migración de la base de datos.
 
 ### Configuración
 
@@ -62,7 +64,11 @@ La base de datos SQLite se crea en `instance/umbral.db` (excluida de Git). No ha
 2. **Donantes** · Alta de personas físicas (DNI/NIE) o jurídicas (NIF de entidad) con su domicilio fiscal. La app comprueba el carácter de control del NIF, evita duplicados y pide confirmar la información de protección de datos. Búsqueda por nombre o NIF; en el listado el NIF aparece parcialmente oculto.
 3. **Donaciones** · Registra fecha, importe, forma de pago y destino. Histórico filtrable por donante y ejercicio, y en la ficha de cada donante.
 4. **Certificado** · Desde una donación, pulsa **Emitir certificado**. Se asigna un número `UMB-AAAA-NNNN` y el certificado queda listo para **imprimir o guardar como PDF** desde el navegador.
-5. **Panel** · Total recaudado, donantes, donaciones, media, actividad del año, donantes recurrentes, gráfico mensual y reparto por destino. Todas las cifras salen de la base de datos.
+5. **Certificado anual** · En **Certificados**, elige donante y ejercicio: un único certificado con el total del año en cifra y en letra y el desglose de cada donación (número `UMB-AN-AAAA-NNNN`). Avisa si las donaciones cambian después de emitirlo.
+6. **Donaciones periódicas** · En **Periódicas**, programa cuotas mensuales, trimestrales, semestrales o anuales, con fin opcional, y pausa, reactiva o cancela la recurrencia. La aplicación **no cobra nada**: cada cuota vencida queda pendiente hasta que confirmas que se ha recibido, y entonces se registra como donación (nunca dos veces la misma cuota).
+7. **Simulador fiscal** · En **Fiscal**, calcula la deducción orientativa en el IRPF o en el Impuesto sobre Sociedades (arts. 19 y 20 de la Ley 49/2002, ejercicios 2024 a 2026), con límites y recurrencia, y el coste efectivo de la donación. Puede precargar los datos de un donante.
+8. **Modelo 182** · Desde **Fiscal**, revisa los declarados de un ejercicio, corrige los errores que se señalan y descarga una **hoja de cálculo auxiliar** con los campos del registro de declarado. No es el fichero oficial de presentación ([limitaciones](docs/modelo-182.md)).
+9. **Panel** · Total recaudado, donantes, donaciones, media, actividad del año, donantes recurrentes, gráfico mensual y reparto por destino. Todas las cifras salen de la base de datos.
 
 ## Funcionalidades del reto
 
@@ -74,8 +80,18 @@ La base de datos SQLite se crea en `instance/umbral.db` (excluida de Git). No ha
 | Núcleo | Certificado individual imprimible con el contenido del art. 24 | Hecho |
 | Mejora | Exportación a PDF | Hecho con la impresión del navegador |
 | Mejora | Histórico por donante | Hecho |
-| Mejora | Certificado anual / donaciones periódicas | Pendiente |
-| Desafío | Simulador IRPF / modelo 182 | Pendiente (el panel ya detecta donantes recurrentes) |
+| Mejora | Certificado anual que agrupa las donaciones de un ejercicio | Hecho |
+| Mejora | Donaciones periódicas | Hecho: programación y confirmación de cuotas recibidas, sin cobros |
+| Desafío | Simulador de deducción en el IRPF con donantes recurrentes | Hecho, orientativo (2024–2026), también para Sociedades |
+| Desafío | Exportación para el modelo 182 | Parcial: exportación **auxiliar** validada; no genera el fichero oficial |
+
+### Limitaciones conocidas
+
+- Los certificados y la exportación del modelo 182 son de **demostración**: no tienen validez fiscal ni se han validado con la AEAT.
+- El simulador no cubre ejercicios anteriores a 2024, deducciones autonómicas ni actividades prioritarias de mecenazgo.
+- No hay usuarios ni contraseñas: la aplicación está pensada para uso local por el personal de la entidad.
+- El nombre de las personas físicas se guarda en un único campo; para el modelo 182 hay que revisar el orden de apellidos y nombre.
+- La impresión de los certificados se ha comprobado con la hoja de estilos de impresión, pero no en una impresora física.
 
 ---
 
@@ -85,7 +101,7 @@ El proyecto se ha construido **a partir de especificaciones** (spec-driven):
 
 | Carpeta | Contenido |
 |---|---|
-| [.kiro/specs/donaciones/requirements.md](.kiro/specs/donaciones/requirements.md) | Requisitos en formato EARS con identificadores (R1–R7) |
+| [.kiro/specs/donaciones/requirements.md](.kiro/specs/donaciones/requirements.md) | Requisitos en formato EARS con identificadores (R1–R11) |
 | [.kiro/specs/donaciones/design.md](.kiro/specs/donaciones/design.md) | Arquitectura, modelo de datos, validaciones, rutas y estrategia de pruebas |
 | [.kiro/specs/donaciones/tasks.md](.kiro/specs/donaciones/tasks.md) | Tareas por fase y rama, con el requisito que cubre cada una |
 | [.kiro/steering/](.kiro/steering/) | Reglas permanentes: producto, tecnología, accesibilidad, protección de datos y marca |
@@ -94,7 +110,7 @@ El proyecto se ha construido **a partir de especificaciones** (spec-driven):
 
 Trazabilidad: las tareas indican qué requisito cubren, las vistas y módulos lo citan en su cabecera (por ejemplo, `views/certificates.py` → R4) y los tests del certificado comprueban uno a uno los apartados del art. 24.
 
-Git: una rama por bloque funcional (`feature/kiro-specs`, `feature/brand-identity`, `feature/database-donors`, `feature/donations`, `feature/certificates`, `feature/dashboard`, `feature/quality`), integradas en `main` solo con los tests en verde.
+Git: una rama por bloque funcional (`feature/kiro-specs`, `feature/brand-identity`, `feature/database-donors`, `feature/donations`, `feature/certificates`, `feature/dashboard`, `feature/quality`, `maintenance/code-cleanup`, `docs/markdown-review`, `docs/code-guide`, `feature/annual-certificates`, `feature/recurring-donations`, `feature/irpf-simulator`, `feature/model-182-export`, `maintenance/integration-quality`), integradas en `main` solo con los tests en verde.
 
 ---
 
@@ -142,7 +158,10 @@ Detalle en [docs/checklist-privacidad.md](docs/checklist-privacidad.md).
 data/                  datos sintéticos de la demo
 docs/                  briefing, arquitectura, checklists y pitch
 src/umbral/            aplicación Flask
-  certificates.py      composición del certificado (art. 24)
+  certificates.py      composición de los certificados individual y anual (art. 24)
+  recurring.py         reglas de las donaciones periódicas
+  tax_rules.py         reglas fiscales (arts. 19 y 20 de la Ley 49/2002)
+  model182.py          exportación auxiliar del modelo 182
   validators.py        NIF/NIE/CIF, importes, fechas
   repository.py        consultas SQL parametrizadas
   security.py          CSRF y cabeceras

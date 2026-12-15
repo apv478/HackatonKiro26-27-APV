@@ -15,11 +15,13 @@ A **Fundación Umbral**, una ONG ficticia que acompaña a jóvenes en situación
 3. **Nueva donación**: 1.250,75 € por transferencia para mentoría.
 4. **Emitir certificado**: un clic. Número correlativo, importe en cifra y en letra, mención del artículo 16, destino y carácter irrevocable: todo lo que pide el artículo 24 de la Ley 49/2002.
 5. **Imprimir o PDF** desde el navegador.
-6. Lo mismo **en el móvil**: a 320 px, sin desplazamiento horizontal.
+6. **Certificado anual**: todas las donaciones del año en un documento.
+7. **Simulador**: 400 € donados cuestan 140 € tras la deducción en el IRPF (orientativo).
+8. Lo mismo **en el móvil**: a 320 px, sin desplazamiento horizontal.
 
 ## 2:10 · Cómo lo hemos construido (35 s)
 
-Con **Kiro**, partiendo de especificaciones: requisitos en formato EARS, diseño y tareas. Reglas de *steering* para accesibilidad, protección de datos y marca, que se aplican en cada pantalla. Una *skill* con las reglas legales del certificado y *hooks* que ejecutan los 74 tests al guardar. Python, Flask y SQLite: funciona sin conexión y sin servicios externos.
+Con **Kiro**, partiendo de especificaciones: requisitos en formato EARS, diseño y tareas. Reglas de *steering* para accesibilidad, protección de datos y marca, que se aplican en cada pantalla. Una *skill* con las reglas legales del certificado y *hooks* que ejecutan los 131 tests al guardar. Python, Flask y SQLite: funciona sin conexión y sin servicios externos.
 
 ## 2:45 · Impacto (15 s)
 
@@ -30,5 +32,5 @@ Lo que antes eran días de papeleo ahora son segundos por certificado, sin error
 ### Preguntas probables del jurado
 
 - **¿El certificado es válido?** Incluye todo el contenido del art. 24, pero es una demo con datos ficticios y lo indica en el propio documento. Para uso real lo revisaría una asesoría fiscal.
-- **¿Por qué no hay usuarios?** Prioridad al núcleo obligatorio; es la siguiente mejora, junto al certificado anual y el modelo 182.
+- **¿Por qué no hay usuarios?** Prioridad al núcleo y a las mejoras; es el siguiente paso, junto al fichero oficial del modelo 182 (hoy se entrega una exportación auxiliar validada).
 - **¿Cómo se garantiza la accesibilidad?** Regla de steering, hook que revisa cada plantilla, script de contraste y prueba a 320 px.
