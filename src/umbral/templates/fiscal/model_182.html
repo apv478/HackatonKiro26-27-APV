@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% from "partials/forms.html" import csrf %}
+{% block title %}Modelo 182 · exportación auxiliar {{ year }}{% endblock %}
+{% block content %}
+<section class="page-head" aria-labelledby="titulo">
+  <p class="kicker">Herramientas fiscales</p>
+  <h1 id="titulo">Modelo <span class="accent">182</span></h1>
+  <p class="lede">Prepara la declaración informativa de donativos: revisa los datos de cada donante del ejercicio y descarga una hoja de cálculo auxiliar.</p>
+  <div class="actions">
+    <a class="btn btn-ghost" href="{{ url_for('fiscal.simulator') }}">Simulador de deducciones</a>
+  </div>
+</section>
+
+<div class="cert-blocked" role="note">
+  <h2>Exportación auxiliar, no oficial</h2>
+  <p>El archivo CSV contiene los datos del registro de declarado (tipo 2, clave A) calculados según el diseño de registro de la AEAT para el ejercicio 2025. <strong>No es el fichero oficial de presentación</strong>: no incluye el registro del declarante (tipo 1), no se ha validado con la AEAT y los nombres de personas físicas deben revisarse. Detalles en <code>docs/modelo-182.md</code>.</p>
+</div>
+
+<form class="search" method="get" action="{{ url_for('fiscal.model_182') }}" aria-label="Elegir ejercicio">
+  <div class="field">
+    <label for="f-anio">Ejercicio</label>
+    <select id="f-anio" name="anio">
+      {% for y in years %}<option value="{{ y }}"{% if y|int == year %} selected{% endif %}>{{ y }}</option>{% endfor %}
+    </select>
+  </div>
+  <button class="btn" type="submit">Revisar</button>
+</form>
+
+{% if declarant_errors %}
+<div class="error-summary" role="alert" tabindex="-1">
+  <h2>Datos de la entidad declarante</h2>
+  <ul>{% for e in declarant_errors %}<li>{{ e }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+<div class="table-wrap">
+  <table class="table-stack">
+    <caption>{{ records|length }} {{ "declarado" if records|length == 1 else "declarados" }} en {{ year }} · {{ total_cents|eur }}</caption>
+    <thead>
+      <tr>
+        <th scope="col">Declarado</th>
+        <th scope="col">NIF</th>
+        <th scope="col">Prov.</th>
+        <th scope="col" class="num">% deducción</th>
+        <th scope="col" class="num">Importe</th>
+        <th scope="col">Natur.</th>
+        <th scope="col">Recurrencia</th>
+        <th scope="col">Revisión</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in records %}
+      <tr>
+        <td data-label="Declarado"><a href="{{ url_for('donors.detail', donor_id=r.donor_id) }}">{{ r.name }}</a></td>
+        <td data-label="NIF" class="mono">{{ r.nif|mask_nif }}</td>
+        <td data-label="Provincia">{{ r.province_code }}</td>
+        <td data-label="% deducción" class="num">{{ r.rate[:3]|int }},{{ r.rate[3:] }} %</td>
+        <td data-label="Importe" class="num">{{ r.amount_cents|eur }}</td>
+        <td data-label="Naturaleza">{{ r.nature }}</td>
+        <td data-label="Recurrencia">{{ "1 · sí" if r.recurrence == "1" else "2 · no" }}</td>
+        <td data-label="Revisión">
+          {% if r.errors %}<p class="field-error">{{ r.errors|join(" ") }}</p>{% endif %}
+          {% if r.warnings %}<ul class="hint">{% for w in r.warnings %}<li>{{ w }}</li>{% endfor %}</ul>{% endif %}
+          {% if not r.errors and not r.warnings %}Correcto{% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" class="empty">No hay donaciones en {{ year }}.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<form method="post" action="{{ url_for('fiscal.model_182_download') }}" class="actions">
+  {{ csrf() }}
+  <input type="hidden" name="anio" value="{{ year }}">
+  {% if blocked %}
+  <p class="field-error">Hay errores que impedirían una presentación correcta. Corrígelos antes de exportar.</p>
+  {% elif records %}
+  <button class="btn btn-primary" type="submit">Descargar CSV auxiliar {{ year }}</button>
+  <p class="hint">Contiene NIF completos. Guárdalo en un lugar protegido y bórralo cuando no lo necesites.</p>
+  {% endif %}
+</form>
+{% endblock %}

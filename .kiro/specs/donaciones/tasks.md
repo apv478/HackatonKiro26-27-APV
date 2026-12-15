@@ -52,4 +52,5 @@ Estado: `[x]` hecho y probado · `[ ]` pendiente. Cada tarea indica la rama y lo
 - [x] M1 Certificado anual por ejercicio (`feature/annual-certificates`). _(R8)_
 - [x] M2 Donaciones periódicas: planes, estados y confirmación de cuotas sin duplicados (`feature/recurring-donations`). _(R9)_
 - [x] D1 Simulador orientativo IRPF / Sociedades con recurrencia y límites (`feature/irpf-simulator`). _(R10)_
-- [ ] D2 Exportación para el modelo 182.
+- [x] D2 Exportación auxiliar del modelo 182 con validación (`feature/model-182-export`). _(R11)_
+- [ ] D3 Fichero oficial del modelo 182 (registros de tipo 1 y 2 de longitud fija, validado con la AEAT).

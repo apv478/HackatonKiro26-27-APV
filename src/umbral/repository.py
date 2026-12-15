@@ -189,6 +189,14 @@ def donor_totals_by_year(donor_id):
     return {row["y"]: row["total"] for row in rows}
 
 
+def donors_with_donations_in_year(year):
+    """Donantes con alguna donación en el ejercicio y su número de donaciones (modelo 182)."""
+    return get_db().execute(
+        "SELECT d.*, COUNT(n.id) AS donation_count FROM donors d JOIN donations n ON n.donor_id = d.id "
+        "WHERE substr(n.date, 1, 4) = ? GROUP BY d.id ORDER BY d.name COLLATE NOCASE", (str(year),)
+    ).fetchall()
+
+
 # ---------- Certificados anuales (R8) ----------
 
 def donations_for_year(donor_id, year):
